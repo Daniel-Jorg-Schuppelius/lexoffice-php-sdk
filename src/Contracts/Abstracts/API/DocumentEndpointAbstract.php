@@ -65,14 +65,9 @@ abstract class DocumentEndpointAbstract extends EndpointAbstract implements Docu
      * POST-Ziel für Anlegen und Fortführen; `finalize` nur, wenn gewünscht.
      */
     protected function createUrl(?ID $precedingSalesVoucherId, bool $finalize): string {
-        $query = [];
-        if ($precedingSalesVoucherId !== null) {
-            $query['precedingSalesVoucherId'] = $precedingSalesVoucherId->toString();
-        }
-        if ($finalize) {
-            $query['finalize'] = 'true';
-        }
-
-        return $query === [] ? $this->getEndpointUrl() : $this->getEndpointUrl() . '?' . http_build_query($query);
+        return self::withQuery($this->getEndpointUrl(), [
+            'precedingSalesVoucherId' => $precedingSalesVoucherId?->toString(),
+            'finalize' => $finalize ?: null,
+        ]);
     }
 }
