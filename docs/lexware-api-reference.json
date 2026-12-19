@@ -1,0 +1,1085 @@
+{
+    "source": "https://developers.lexware.io/docs/",
+    "retrieved": "2026-12-19",
+    "latestChange": "11.08.2026 - Fixed filters createdDateTo and updatedDateTo in voucherlist endpoint to be inclusive.",
+    "requests": [
+        "DELETE /v1/articles/{id}",
+        "DELETE /v1/event-subscriptions/{subscriptionId}",
+        "GET /v1/articles/{id}",
+        "GET /v1/articles?filter_1=value_1&...&filter_n=value_n",
+        "GET /v1/contacts/{id}",
+        "GET /v1/contacts?filter_1=value_1&...&filter_n=value_n",
+        "GET /v1/countries",
+        "GET /v1/credit-notes/{id}",
+        "GET /v1/credit-notes/{id}/document",
+        "GET /v1/credit-notes/{id}/file",
+        "GET /v1/delivery-notes/{id}",
+        "GET /v1/delivery-notes/{id}/document",
+        "GET /v1/delivery-notes/{id}/file",
+        "GET /v1/down-payment-invoices/{id}",
+        "GET /v1/down-payment-invoices/{id}/file",
+        "GET /v1/dunnings/{id}",
+        "GET /v1/dunnings/{id}/document",
+        "GET /v1/dunnings/{id}/file",
+        "GET /v1/event-subscriptions",
+        "GET /v1/event-subscriptions/{subscriptionId}",
+        "GET /v1/files/{id}",
+        "GET /v1/invoices/{id}",
+        "GET /v1/invoices/{id}/document",
+        "GET /v1/invoices/{id}/file",
+        "GET /v1/order-confirmations/{id}",
+        "GET /v1/order-confirmations/{id}/document",
+        "GET /v1/order-confirmations/{id}/file",
+        "GET /v1/payment-conditions",
+        "GET /v1/payments/{voucherId}",
+        "GET /v1/posting-categories",
+        "GET /v1/print-layouts",
+        "GET /v1/profile",
+        "GET /v1/quotations/{id}",
+        "GET /v1/quotations/{id}/document",
+        "GET /v1/quotations/{id}/file",
+        "GET /v1/recurring-templates/{id}",
+        "GET /v1/recurring-templates?page=0&size=1&sort=nextExecutionDate,ASC",
+        "GET /v1/recurring-templates[?{paging}{&sorting}]",
+        "GET /v1/voucherlist?{voucherType}&{voucherStatus}[&filter_1=value_1...&filter_n=value_n]",
+        "GET /v1/vouchers/{id}",
+        "GET /v1/vouchers?voucherNumber={voucherNumberValue}.",
+        "POST /v1/articles",
+        "POST /v1/contacts",
+        "POST /v1/credit-notes?precedingSalesVoucherId={id}[&finalize=true]",
+        "POST /v1/credit-notes[?finalize=true]",
+        "POST /v1/delivery-notes?precedingSalesVoucherId={id}",
+        "POST /v1/delivery-notes[?finalize=true]",
+        "POST /v1/dunnings?precedingSalesVoucherId={id}",
+        "POST /v1/event-subscriptions",
+        "POST /v1/files",
+        "POST /v1/invoices?precedingSalesVoucherId={id}[&finalize=true]",
+        "POST /v1/invoices[?finalize=true]",
+        "POST /v1/order-confirmations?precedingSalesVoucherId={id}",
+        "POST /v1/order-confirmations[?finalize=true]",
+        "POST /v1/quotations[?finalize=true]",
+        "POST /v1/vouchers",
+        "POST /v1/vouchers/{id}/files",
+        "PUT /v1/articles/{id}",
+        "PUT /v1/contacts/{id}",
+        "PUT /v1/vouchers/{id}."
+    ],
+    "eventTypes": [
+        "article.created",
+        "article.changed",
+        "article.deleted",
+        "contact.created",
+        "contact.changed",
+        "contact.deleted",
+        "credit-note.created",
+        "credit-note.changed",
+        "credit-note.deleted",
+        "credit-note.status.changed",
+        "delivery-note.created",
+        "delivery-note.changed",
+        "delivery-note.deleted",
+        "delivery-note.status.changed",
+        "down-payment-invoice.created",
+        "down-payment-invoice.changed",
+        "down-payment-invoice.deleted",
+        "down-payment-invoice.status.changed",
+        "dunning.created",
+        "dunning.changed",
+        "dunning.deleted",
+        "invoice.created",
+        "invoice.changed",
+        "invoice.deleted",
+        "invoice.status.changed",
+        "order-confirmation.created",
+        "order-confirmation.changed",
+        "order-confirmation.deleted",
+        "order-confirmation.status.changed",
+        "payment.changed",
+        "quotation.created",
+        "quotation.changed",
+        "quotation.deleted",
+        "quotation.status.changed",
+        "recurring-template.created",
+        "recurring-template.changed",
+        "recurring-template.deleted",
+        "token.revoked",
+        "voucher.created",
+        "voucher.changed",
+        "voucher.deleted",
+        "voucher.status.changed"
+    ],
+    "properties": {
+        "Articles Endpoint > Article Properties": [
+            "id",
+            "organizationId",
+            "createdDate",
+            "updatedDate",
+            "archived",
+            "title",
+            "description",
+            "type",
+            "articleNumber",
+            "gtin",
+            "note",
+            "unitName",
+            "price",
+            "version"
+        ],
+        "Articles Endpoint > Article Properties > Price object details": [
+            "netPrice",
+            "grossPrice",
+            "leadingPrice",
+            "taxRate"
+        ],
+        "Contacts Endpoint > Contact Properties": [
+            "id",
+            "organizationId",
+            "version",
+            "roles",
+            "company",
+            "person",
+            "addresses",
+            "xRechnung",
+            "emailAddresses",
+            "phoneNumbers",
+            "note",
+            "archived"
+        ],
+        "Contacts Endpoint > Contact Properties > Roles Details": [
+            "customer",
+            "vendor"
+        ],
+        "Contacts Endpoint > Contact Properties > Customer Details": [
+            "number"
+        ],
+        "Contacts Endpoint > Contact Properties > Vendor Details": [
+            "number"
+        ],
+        "Contacts Endpoint > Contact Properties > Company Details": [
+            "allowTaxFreeInvoices",
+            "name",
+            "taxNumber",
+            "vatRegistrationId",
+            "contactPersons"
+        ],
+        "Contacts Endpoint > Contact Properties > Company Contact Person Details": [
+            "salutation",
+            "firstName",
+            "lastName",
+            "primary",
+            "emailAddress",
+            "phoneNumber"
+        ],
+        "Contacts Endpoint > Contact Properties > Person Details": [
+            "salutation",
+            "firstName",
+            "lastName"
+        ],
+        "Contacts Endpoint > Contact Properties > Addresses Details": [
+            "billing",
+            "shipping"
+        ],
+        "Contacts Endpoint > Contact Properties > Address Details": [
+            "supplement",
+            "street",
+            "zip",
+            "city",
+            "countryCode"
+        ],
+        "Contacts Endpoint > Contact Properties > XRechnung Details": [
+            "buyerReference",
+            "vendorNumberAtCustomer"
+        ],
+        "Contacts Endpoint > Contact Properties > E-Mail Addresses Details": [
+            "business",
+            "office",
+            "private",
+            "other"
+        ],
+        "Contacts Endpoint > Contact Properties > Phone Numbers Details": [
+            "business",
+            "office",
+            "mobile",
+            "private",
+            "fax",
+            "other"
+        ],
+        "Countries Endpoint > Country properties": [
+            "countryCode",
+            "countryNameEN",
+            "countryNameDE",
+            "taxClassification"
+        ],
+        "Credit Notes Endpoint > Credit Notes Properties": [
+            "id",
+            "organizationId",
+            "createdDate",
+            "updatedDate",
+            "version",
+            "language",
+            "archived",
+            "voucherStatus",
+            "voucherNumber",
+            "voucherDate",
+            "address",
+            "electronicDocumentProfile",
+            "lineItems",
+            "totalPrice",
+            "taxAmounts",
+            "taxConditions",
+            "relatedVouchers",
+            "printLayoutId",
+            "title",
+            "introduction",
+            "remark",
+            "files"
+        ],
+        "Credit Notes Endpoint > Credit Notes Properties > Address Details": [
+            "contactId",
+            "name",
+            "supplement",
+            "street",
+            "city",
+            "zip",
+            "countryCode",
+            "contactPerson"
+        ],
+        "Credit Notes Endpoint > Credit Notes Properties > Line Items Details": [
+            "id",
+            "type",
+            "name",
+            "description",
+            "quantity",
+            "unitName",
+            "unitPrice",
+            "lineItemAmount"
+        ],
+        "Credit Notes Endpoint > Credit Notes Properties > Unit Price Details": [
+            "currency",
+            "netAmount",
+            "grossAmount",
+            "taxRatePercentage"
+        ],
+        "Credit Notes Endpoint > Credit Notes Properties > Total Price Details": [
+            "currency",
+            "totalNetAmount",
+            "totalGrossAmount",
+            "totalTaxAmount",
+            "totalDiscountAbsolute",
+            "totalDiscountPercentage"
+        ],
+        "Credit Notes Endpoint > Credit Notes Properties > Tax Amounts Details": [
+            "taxRatePercentage",
+            "taxAmount",
+            "netAmount"
+        ],
+        "Credit Notes Endpoint > Credit Notes Properties > Tax Conditions Details": [
+            "taxType",
+            "taxSubType",
+            "taxTypeNote"
+        ],
+        "Credit Notes Endpoint > Credit Notes Properties > Related Vouchers Details": [
+            "id",
+            "voucherNumber",
+            "voucherType"
+        ],
+        "Credit Notes Endpoint > Credit Notes Properties > Files Details": [
+            "documentFileId"
+        ],
+        "Delivery Notes Endpoint > Delivery Notes Properties": [
+            "id",
+            "organizationId",
+            "createdDate",
+            "updatedDate",
+            "version",
+            "language",
+            "archived",
+            "voucherStatus",
+            "voucherNumber",
+            "voucherDate",
+            "address",
+            "electronicDocumentProfile",
+            "lineItems",
+            "taxConditions",
+            "relatedVouchers",
+            "printLayoutId",
+            "title",
+            "introduction",
+            "remark",
+            "deliveryTerms",
+            "files"
+        ],
+        "Delivery Notes Endpoint > Delivery Notes Properties > Address Details": [
+            "contactId",
+            "name",
+            "supplement",
+            "street",
+            "city",
+            "zip",
+            "countryCode",
+            "contactPerson"
+        ],
+        "Delivery Notes Endpoint > Delivery Notes Properties > Line Items Details": [
+            "id",
+            "type",
+            "name",
+            "description",
+            "quantity",
+            "unitName",
+            "unitPrice",
+            "lineItemAmount"
+        ],
+        "Delivery Notes Endpoint > Delivery Notes Properties > Unit Price Details": [
+            "currency",
+            "netAmount",
+            "grossAmount",
+            "taxRatePercentage"
+        ],
+        "Delivery Notes Endpoint > Delivery Notes Properties > Tax Conditions Details": [
+            "taxType",
+            "taxSubType",
+            "taxTypeNote"
+        ],
+        "Delivery Notes Endpoint > Delivery Notes Properties > Related Vouchers Details": [
+            "id",
+            "voucherNumber",
+            "voucherType"
+        ],
+        "Delivery Notes Endpoint > Delivery Notes Properties > Files Details": [
+            "documentFileId"
+        ],
+        "Dunnings Endpoint > Dunnings Properties": [
+            "id",
+            "organizationId",
+            "createdDate",
+            "updatedDate",
+            "version",
+            "language",
+            "archived",
+            "voucherStatus",
+            "voucherDate",
+            "address",
+            "electronicDocumentProfile",
+            "lineItems",
+            "taxConditions",
+            "shippingConditions",
+            "relatedVouchers",
+            "printLayoutId",
+            "title",
+            "introduction",
+            "remark",
+            "files"
+        ],
+        "Dunnings Endpoint > Dunnings Properties > Address Details": [
+            "contactId",
+            "name",
+            "supplement",
+            "street",
+            "city",
+            "zip",
+            "countryCode",
+            "contactPerson"
+        ],
+        "Dunnings Endpoint > Dunnings Properties > Line Items Details": [
+            "id",
+            "type",
+            "name",
+            "description",
+            "quantity",
+            "unitName",
+            "unitPrice",
+            "lineItemAmount"
+        ],
+        "Dunnings Endpoint > Dunnings Properties > Unit Price Details": [
+            "currency",
+            "netAmount",
+            "grossAmount",
+            "taxRatePercentage"
+        ],
+        "Dunnings Endpoint > Dunnings Properties > Tax Conditions Details": [
+            "taxType",
+            "taxSubType",
+            "taxTypeNote"
+        ],
+        "Dunnings Endpoint > Dunnings Properties > Shipping Conditions Details": [
+            "shippingDate",
+            "shippingEndDate",
+            "shippingType"
+        ],
+        "Dunnings Endpoint > Dunnings Properties > Related Vouchers Details": [
+            "id",
+            "voucherNumber",
+            "voucherType"
+        ],
+        "Dunnings Endpoint > Dunnings Properties > Files Details": [
+            "documentFileId"
+        ],
+        "Down Payment Invoices Endpoint > Down Payment Invoices Properties": [
+            "id",
+            "organizationId",
+            "createdDate",
+            "updatedDate",
+            "version",
+            "language",
+            "archived",
+            "voucherStatus",
+            "voucherNumber",
+            "voucherDate",
+            "dueDate",
+            "address",
+            "electronicDocumentProfile",
+            "lineItems",
+            "totalPrice",
+            "taxAmounts",
+            "taxConditions",
+            "paymentConditions",
+            "shippingConditions",
+            "closingInvoiceId",
+            "relatedVouchers",
+            "printLayoutId",
+            "title",
+            "introduction",
+            "remark",
+            "files"
+        ],
+        "Down Payment Invoices Endpoint > Down Payment Invoices Properties > Address Details": [
+            "contactId",
+            "name",
+            "supplement",
+            "street",
+            "city",
+            "zip",
+            "countryCode",
+            "contactPerson"
+        ],
+        "Down Payment Invoices Endpoint > Down Payment Invoices Properties > Line Items Details": [
+            "id",
+            "type",
+            "name",
+            "description",
+            "quantity",
+            "unitName",
+            "unitPrice",
+            "discountPercentage",
+            "lineItemAmount"
+        ],
+        "Down Payment Invoices Endpoint > Down Payment Invoices Properties > Unit Price Details": [
+            "currency",
+            "netAmount",
+            "grossAmount",
+            "taxRatePercentage"
+        ],
+        "Down Payment Invoices Endpoint > Down Payment Invoices Properties > Total Price Details": [
+            "currency",
+            "totalNetAmount",
+            "totalGrossAmount",
+            "totalTaxAmount",
+            "totalDiscountAbsolute",
+            "totalDiscountPercentage"
+        ],
+        "Down Payment Invoices Endpoint > Down Payment Invoices Properties > Tax Amounts Details": [
+            "taxRatePercentage",
+            "taxAmount",
+            "netAmount"
+        ],
+        "Down Payment Invoices Endpoint > Down Payment Invoices Properties > Tax Conditions Details": [
+            "taxType",
+            "taxSubType",
+            "taxTypeNote"
+        ],
+        "Down Payment Invoices Endpoint > Down Payment Invoices Properties > Payment Conditions Details": [
+            "paymentTermLabel",
+            "paymentTermLabelTemplate",
+            "paymentTermDuration"
+        ],
+        "Down Payment Invoices Endpoint > Down Payment Invoices Properties > Shipping Conditions Details": [
+            "shippingDate",
+            "shippingEndDate",
+            "shippingType"
+        ],
+        "Down Payment Invoices Endpoint > Down Payment Invoices Properties > Related Vouchers Details": [
+            "id",
+            "voucherNumber",
+            "voucherType"
+        ],
+        "Down Payment Invoices Endpoint > Down Payment Invoices Properties > Files Details": [
+            "documentFileId"
+        ],
+        "Event Subscriptions Endpoint > Event Subscriptions Properties": [
+            "subscriptionId",
+            "organizationId",
+            "createdDate",
+            "eventType",
+            "callbackUrl"
+        ],
+        "Event Subscriptions Endpoint > Webhook Callback Properties": [
+            "organizationId",
+            "eventType",
+            "resourceId",
+            "eventDate"
+        ],
+        "Invoices Endpoint > Invoices Properties": [
+            "id",
+            "organizationId",
+            "createdDate",
+            "updatedDate",
+            "version",
+            "language",
+            "archived",
+            "voucherStatus",
+            "voucherNumber",
+            "voucherDate",
+            "dueDate",
+            "address",
+            "xRechnung",
+            "electronicDocumentProfile",
+            "lineItems",
+            "totalPrice",
+            "taxAmounts",
+            "taxConditions",
+            "paymentConditions",
+            "shippingConditions",
+            "closingInvoice",
+            "claimedGrossAmount",
+            "downPaymentDeductions",
+            "recurringTemplateId",
+            "relatedVouchers",
+            "printLayoutId",
+            "title",
+            "introduction",
+            "remark",
+            "files"
+        ],
+        "Invoices Endpoint > Invoices Properties > Address Details": [
+            "contactId",
+            "name",
+            "supplement",
+            "street",
+            "city",
+            "zip",
+            "countryCode",
+            "contactPerson"
+        ],
+        "Invoices Endpoint > Invoices Properties > Line Items Details": [
+            "id",
+            "type",
+            "name",
+            "description",
+            "quantity",
+            "unitName",
+            "unitPrice",
+            "discountPercentage",
+            "lineItemAmount"
+        ],
+        "Invoices Endpoint > Invoices Properties > Unit Price Details": [
+            "currency",
+            "netAmount",
+            "grossAmount",
+            "taxRatePercentage"
+        ],
+        "Invoices Endpoint > Invoices Properties > Total Price Details": [
+            "currency",
+            "totalNetAmount",
+            "totalGrossAmount",
+            "totalTaxAmount",
+            "totalDiscountAbsolute",
+            "totalDiscountPercentage"
+        ],
+        "Invoices Endpoint > Invoices Properties > Tax Amounts Details": [
+            "taxRatePercentage",
+            "taxAmount",
+            "netAmount"
+        ],
+        "Invoices Endpoint > Invoices Properties > Tax Conditions Details": [
+            "taxType",
+            "taxSubType",
+            "taxTypeNote"
+        ],
+        "Invoices Endpoint > Invoices Properties > Payment Conditions Details": [
+            "paymentTermLabel",
+            "paymentTermLabelTemplate",
+            "paymentTermDuration",
+            "paymentDiscountConditions"
+        ],
+        "Invoices Endpoint > Invoices Properties > Payment Discount Conditions Details": [
+            "discountPercentage",
+            "discountRange"
+        ],
+        "Invoices Endpoint > Invoices Properties > Shipping Conditions Details": [
+            "shippingDate",
+            "shippingEndDate",
+            "shippingType"
+        ],
+        "Invoices Endpoint > Invoices Properties > Related Vouchers Details": [
+            "id",
+            "voucherNumber",
+            "voucherType"
+        ],
+        "Invoices Endpoint > Invoices Properties > Down Payment Deductions Details": [
+            "id",
+            "voucherType",
+            "title",
+            "voucherNumber",
+            "voucherDate",
+            "receivedGrossAmount",
+            "receivedNetAmount",
+            "receivedTaxAmount",
+            "taxRatePercentage"
+        ],
+        "Invoices Endpoint > Invoices Properties > Files Details": [
+            "documentFileId"
+        ],
+        "Invoices Endpoint > Invoices Properties > XRechnung Details": [
+            "buyerReference"
+        ],
+        "Order Confirmations Endpoint > Order Confirmations Properties": [
+            "id",
+            "organizationId",
+            "createdDate",
+            "updatedDate",
+            "version",
+            "language",
+            "archived",
+            "voucherStatus",
+            "voucherNumber",
+            "voucherDate",
+            "address",
+            "electronicDocumentProfile",
+            "lineItems",
+            "totalPrice",
+            "taxAmounts",
+            "taxConditions",
+            "paymentConditions",
+            "shippingConditions",
+            "relatedVouchers",
+            "printLayoutId",
+            "title",
+            "introduction",
+            "remark",
+            "deliveryTerms",
+            "files"
+        ],
+        "Order Confirmations Endpoint > Order Confirmations Properties > Address Details": [
+            "contactId",
+            "name",
+            "supplement",
+            "street",
+            "city",
+            "zip",
+            "countryCode",
+            "contactPerson"
+        ],
+        "Order Confirmations Endpoint > Order Confirmations Properties > Line Items Details": [
+            "id",
+            "type",
+            "name",
+            "description",
+            "quantity",
+            "unitName",
+            "unitPrice",
+            "discountPercentage",
+            "lineItemAmount"
+        ],
+        "Order Confirmations Endpoint > Order Confirmations Properties > Unit Price Details": [
+            "currency",
+            "netAmount",
+            "grossAmount",
+            "taxRatePercentage"
+        ],
+        "Order Confirmations Endpoint > Order Confirmations Properties > Total Price Details": [
+            "currency",
+            "totalNetAmount",
+            "totalGrossAmount",
+            "totalTaxAmount",
+            "totalDiscountAbsolute",
+            "totalDiscountPercentage"
+        ],
+        "Order Confirmations Endpoint > Order Confirmations Properties > Tax Amounts Details": [
+            "taxRatePercentage",
+            "taxAmount",
+            "netAmount"
+        ],
+        "Order Confirmations Endpoint > Order Confirmations Properties > Tax Conditions Details": [
+            "taxType",
+            "taxSubType",
+            "taxTypeNote"
+        ],
+        "Order Confirmations Endpoint > Order Confirmations Properties > Payment Conditions Details": [
+            "paymentTermLabel",
+            "paymentTermLabelTemplate",
+            "paymentTermDuration",
+            "paymentDiscountConditions"
+        ],
+        "Order Confirmations Endpoint > Order Confirmations Properties > Payment Discount Conditions Details": [
+            "discountPercentage",
+            "discountRange"
+        ],
+        "Order Confirmations Endpoint > Order Confirmations Properties > Shipping Conditions Details": [
+            "shippingDate",
+            "shippingEndDate",
+            "shippingType"
+        ],
+        "Order Confirmations Endpoint > Order Confirmations Properties > Related Vouchers Details": [
+            "id",
+            "voucherNumber",
+            "voucherType"
+        ],
+        "Order Confirmations Endpoint > Order Confirmations Properties > Files Details": [
+            "documentFileId"
+        ],
+        "Payments Endpoint > Payments properties": [
+            "openAmount",
+            "currency",
+            "paymentStatus",
+            "voucherType",
+            "voucherStatus",
+            "paidDate",
+            "paymentItems"
+        ],
+        "Payments Endpoint > Payments properties > Payment Items Details": [
+            "paymentItemType",
+            "postingDate",
+            "amount",
+            "currency"
+        ],
+        "Payment Conditions Endpoint > Payment Conditions properties": [
+            "id",
+            "organizationDefault",
+            "paymentTermLabelTemplate",
+            "paymentTermDuration",
+            "paymentDiscountConditions"
+        ],
+        "Payment Conditions Endpoint > Payment Conditions properties > Payment Discount Conditions Details": [
+            "discountPercentage",
+            "discountRange"
+        ],
+        "Posting Categories Endpoint > Posting Categories Properties": [
+            "id",
+            "name",
+            "type",
+            "contactRequired",
+            "splitAllowed",
+            "groupName"
+        ],
+        "Print Layouts Endpoint > Print Layout Properties": [
+            "id",
+            "name",
+            "default"
+        ],
+        "Profile Endpoint > Profile Properties": [
+            "organizationId",
+            "companyName",
+            "created",
+            "connectionId",
+            "taxType",
+            "distanceSalesPrinciple",
+            "businessFeatures",
+            "smallBusiness"
+        ],
+        "Profile Endpoint > Profile Properties > Object created Details": [
+            "userId",
+            "userName",
+            "userEmail",
+            "date"
+        ],
+        "Profile Endpoint > Profile Properties > Lexware Business Features": [
+            "INVOICING",
+            "INVOICING_PRO",
+            "BOOKKEEPING"
+        ],
+        "Quotations Endpoint > Quotations Properties": [
+            "id",
+            "organizationId",
+            "createdDate",
+            "updatedDate",
+            "expirationDate",
+            "version",
+            "language",
+            "archived",
+            "voucherStatus",
+            "voucherNumber",
+            "voucherDate",
+            "address",
+            "electronicDocumentProfile",
+            "lineItems",
+            "totalPrice",
+            "taxAmounts",
+            "taxConditions",
+            "paymentConditions",
+            "relatedVouchers",
+            "printLayoutId",
+            "title",
+            "introduction",
+            "remark",
+            "files"
+        ],
+        "Quotations Endpoint > Quotations Properties > Address Details": [
+            "contactId",
+            "name",
+            "supplement",
+            "street",
+            "city",
+            "zip",
+            "countryCode",
+            "contactPerson"
+        ],
+        "Quotations Endpoint > Quotations Properties > Line Items Details": [
+            "id",
+            "type",
+            "name",
+            "description",
+            "quantity",
+            "unitName",
+            "unitPrice",
+            "discountPercentage",
+            "lineItemAmount",
+            "subItems",
+            "optional",
+            "alternative"
+        ],
+        "Quotations Endpoint > Quotations Properties > Unit Price Details": [
+            "currency",
+            "netAmount",
+            "grossAmount",
+            "taxRatePercentage"
+        ],
+        "Quotations Endpoint > Quotations Properties > Total Price Details": [
+            "currency",
+            "totalNetAmount",
+            "totalGrossAmount",
+            "totalTaxAmount",
+            "totalDiscountAbsolute",
+            "totalDiscountPercentage"
+        ],
+        "Quotations Endpoint > Quotations Properties > Tax Amounts Details": [
+            "taxRatePercentage",
+            "taxAmount",
+            "netAmount"
+        ],
+        "Quotations Endpoint > Quotations Properties > Tax Conditions Details": [
+            "taxType",
+            "taxSubType",
+            "taxTypeNote"
+        ],
+        "Quotations Endpoint > Quotations Properties > Payment Conditions Details": [
+            "paymentTermLabel",
+            "paymentTermLabelTemplate",
+            "paymentTermDuration",
+            "paymentDiscountConditions"
+        ],
+        "Quotations Endpoint > Quotations Properties > Payment Discount Conditions Details": [
+            "discountPercentage",
+            "discountRange"
+        ],
+        "Quotations Endpoint > Quotations Properties > Related Vouchers Details": [
+            "id",
+            "voucherNumber",
+            "voucherType"
+        ],
+        "Quotations Endpoint > Quotations Properties > Files Details": [
+            "documentFileId"
+        ],
+        "Recurring Templates Endpoint > Recurring Template Properties": [
+            "id",
+            "organizationId",
+            "createdDate",
+            "updatedDate",
+            "version",
+            "language",
+            "address",
+            "lineItems",
+            "totalPrice",
+            "taxAmounts",
+            "taxConditions",
+            "paymentConditions",
+            "title",
+            "introduction",
+            "remark",
+            "recurringTemplateSettings"
+        ],
+        "Recurring Templates Endpoint > Recurring Template Properties > Address Details": [
+            "contactId",
+            "name",
+            "supplement",
+            "street",
+            "city",
+            "zip",
+            "countryCode",
+            "contactPerson"
+        ],
+        "Recurring Templates Endpoint > Recurring Template Properties > Line Items Details": [
+            "id",
+            "type",
+            "name",
+            "description",
+            "quantity",
+            "unitName",
+            "unitPrice",
+            "discountPercentage",
+            "lineItemAmount"
+        ],
+        "Recurring Templates Endpoint > Recurring Template Properties > Unit Price Details": [
+            "currency",
+            "netAmount",
+            "grossAmount",
+            "taxRatePercentage"
+        ],
+        "Recurring Templates Endpoint > Recurring Template Properties > Total Price Details": [
+            "currency",
+            "totalNetAmount",
+            "totalGrossAmount",
+            "totalTaxAmount",
+            "totalDiscountAbsolute",
+            "totalDiscountPercentage"
+        ],
+        "Recurring Templates Endpoint > Recurring Template Properties > Tax Amounts Details": [
+            "taxRatePercentage",
+            "taxAmount",
+            "netAmount"
+        ],
+        "Recurring Templates Endpoint > Recurring Template Properties > Tax Conditions Details": [
+            "taxType",
+            "taxSubType",
+            "taxTypeNote"
+        ],
+        "Recurring Templates Endpoint > Recurring Template Properties > Payment Conditions Details": [
+            "paymentTermLabel",
+            "paymentTermLabelTemplate",
+            "paymentTermDuration",
+            "paymentDiscountConditions"
+        ],
+        "Recurring Templates Endpoint > Recurring Template Properties > Payment Discount Conditions Details": [
+            "discountPercentage",
+            "discountRange"
+        ],
+        "Recurring Templates Endpoint > Recurring Template Properties > Recurring Template Settings Details": [
+            "id",
+            "startDate",
+            "endDate",
+            "finalize",
+            "shippingType",
+            "retroactiveInvoice",
+            "executionInterval",
+            "nextExecutionDate",
+            "lastExecutionDate",
+            "lastExecutionFailed",
+            "lastExecutionErrorMessage",
+            "executionStatus"
+        ],
+        "Voucherlist Endpoint > Voucherlist Properties": [
+            "id",
+            "voucherType",
+            "voucherStatus",
+            "voucherNumber",
+            "voucherDate",
+            "createdDate",
+            "updatedDate",
+            "dueDate",
+            "contactId",
+            "contactName",
+            "totalAmount",
+            "openAmount",
+            "currency",
+            "archived"
+        ],
+        "Vouchers Endpoint > Voucher Properties": [
+            "id",
+            "organizationId",
+            "type",
+            "voucherStatus",
+            "voucherNumber",
+            "voucherDate",
+            "shippingDate",
+            "dueDate",
+            "totalGrossAmount",
+            "totalTaxAmount",
+            "taxType",
+            "useCollectiveContact",
+            "contactName",
+            "contactId",
+            "remark",
+            "voucherItems",
+            "files",
+            "createdDate",
+            "updatedDate",
+            "version"
+        ],
+        "Vouchers Endpoint > Voucher Properties > Object voucherItems Details": [
+            "amount",
+            "taxAmount",
+            "taxRatePercent",
+            "categoryId"
+        ],
+        "Paging of Resources > Description of the paging information.": [
+            "content",
+            "first",
+            "last",
+            "totalPages",
+            "totalElements",
+            "numberOfElements",
+            "size",
+            "number",
+            "sort"
+        ],
+        "Error Codes > Regular error response > Format of the Error Object": [
+            "timestamp",
+            "status",
+            "error",
+            "path",
+            "traceId",
+            "message",
+            "details"
+        ],
+        "Error Codes > Regular error response > Description of the Details Object": [
+            "violation",
+            "field",
+            "message"
+        ]
+    },
+    "parameters": {
+        "Articles Endpoint > Filtering Articles": [
+            "articleNumber",
+            "gtin",
+            "type"
+        ],
+        "Contacts Endpoint > Filtering Contacts": [
+            "email",
+            "name",
+            "number",
+            "customer",
+            "vendor"
+        ],
+        "Recurring Templates Endpoint > Retrieve all Recurring Templates > Paging Parameters": [
+            "size",
+            "page"
+        ],
+        "Recurring Templates Endpoint > Retrieve all Recurring Templates > Sorting Parameters": [
+            "sort"
+        ],
+        "Voucherlist Endpoint > Retrieve and Filter Voucherlist > Filter Parameters": [
+            "voucherType",
+            "voucherStatus",
+            "archived",
+            "contactId",
+            "voucherDateFrom",
+            "voucherDateTo",
+            "createdDateFrom",
+            "createdDateTo",
+            "updatedDateFrom",
+            "updatedDateTo",
+            "voucherNumber"
+        ],
+        "Voucherlist Endpoint > Retrieve and Filter Voucherlist > Paging Parameters": [
+            "size",
+            "page"
+        ],
+        "Voucherlist Endpoint > Retrieve and Filter Voucherlist > Sorting Parameters": [
+            "sort"
+        ],
+        "Paging of Resources > Paging Parameters and their names": [
+            "page",
+            "size",
+            "sort"
+        ]
+    }
+}

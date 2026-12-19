@@ -215,14 +215,17 @@ Korrekturen gegen die API-Referenz, nicht abwärtskompatibel (nullbare Getter,
 ```
 docs/
 ├── lexoffice-API-Samples.postman_collection.json  # Postman Collection (korrigiert)
+├── lexware-api-reference.json      # Auszug aus der HTML-Referenz (Felder, Anfragen, Ereignisse)
 └── NOTES.md                        # Dokumentierte Abweichungen zur offiziellen API
 
 tools/
-└── check-endpoint-coverage.php     # Prüft SDK-Abdeckung gegen Postman Collection
+├── check-endpoint-coverage.php     # Prüft SDK-Abdeckung gegen Postman Collection
+└── extract-api-reference.php       # Erneuert docs/lexware-api-reference.json aus der Referenz
 
 src/
 ├── API/
 │   ├── Client.php                  # API Client mit Bearer Auth
+│   ├── WebhookSignature.php        # Echtheit eingehender Webhooks (X-Lxo-Signature)
 │   └── Endpoints/
 │       ├── ArticlesEndpoint.php
 │       ├── ContactsEndpoint.php
@@ -296,13 +299,30 @@ src/
 
 ### Eingehende Webhooks
 
-Das SDK verwaltet Event-Subscriptions (anlegen, lesen, löschen), enthält aber
-bewusst **keine Signaturprüfung** für die eingehenden Callbacks: eine
-Subscription besteht nur aus `eventType` und `callbackUrl`, ein gemeinsames
-Secret gibt es nicht. Ein eingehendes Event ist deshalb erst dann belastbar,
-wenn die referenzierte Ressource über die API nachgeladen wurde — der Callback
-selbst ist ein Hinweis, kein Beleg. (`APIToolkit\API\Webhook\WebhookVerifier`
-setzt eine HMAC-Signatur voraus und passt hier nicht.)
+Lexware signiert jeden Callback: RSA-SHA512 über den rohen Body, base64 im
+Header `X-Lxo-Signature`, prüfbar mit dem öffentlichen Schlüssel von Lexware.
+Ein gemeinsames Secret gibt es nicht; den Schlüssel bringt das SDK mit
+(`WebhookSignature::PUBLIC_KEY`). `APIToolkit\API\Webhook\WebhookVerifier`
+prüft HMAC und passt deshalb nicht.
+
+```php
+use Lexoffice\API\WebhookSignature;
+use Lexoffice\Entities\EventSubscriptions\WebhookCallback;
+
+$raw = file_get_contents('php://input');   // roh, nicht neu kodiert
+if (!WebhookSignature::verify($raw, $_SERVER['HTTP_X_LXO_SIGNATURE'] ?? null)) {
+    http_response_code(403);
+    exit;
+}
+
+$callback = WebhookCallback::fromJson($raw);
+$callback->getEventType();       // ?EventType, null bei einem neuen Ereignistyp
+$callback->getEventTypeName();   // Text, auch bei unbekanntem Typ
+$callback->getResourceId();      // ID der gemeldeten Ressource
+```
+
+Der Callback meldet nur, dass sich etwas geändert hat. Den Stand liefert erst
+das Nachladen der Ressource über die API.
 
 ## 🧪 Tests
 
@@ -320,6 +340,20 @@ Die Vorgabe-Adresse ist seit v1.3.0 `https://api.lexware.io` (Umbenennung vom
 composer test
 # oder
 vendor/bin/phpunit
+```
+
+### Abgleich mit der Lexware-Referenz
+
+Lexware veröffentlicht kein OpenAPI. `tests/API/ApiReferenceCoverageTest.php`
+prüft das SDK deshalb gegen `docs/lexware-api-reference.json`, einen Auszug aus
+der HTML-Referenz: jedes dokumentierte Feld als Eigenschaft der Entität (sonst
+verwirft das SDK es beim Lesen still), jede Anfrage mit Endpunkt-Methode, alle
+Ereignistypen. Neuer Stand der Referenz:
+
+```bash
+php tools/extract-api-reference.php    # lädt https://developers.lexware.io/docs/
+git diff docs/lexware-api-reference.json
+vendor/bin/phpunit tests/API/ApiReferenceCoverageTest.php
 ```
 
 > **Hinweis:** Die meisten Tests erfordern einen gültigen API-Key und sind daher standardmäßig deaktiviert.

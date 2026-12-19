@@ -21,9 +21,11 @@ class RecurringTemplateSettings extends NamedEntity {
     protected RecurringTemplateSettingsID $id;
     protected ?DateTime $startDate;
     protected ?DateTime $nextExecutionDate;
+    protected ?DateTime $lastExecutionDate;
     protected ?DateTime $endDate;
     protected bool $finalize;
     protected ShippingType $shippingType;
+    protected ?bool $retroactiveInvoice;
     protected ExecutionInterval $executionInterval;
     protected bool $lastExecutionFailed;
     protected ?string $lastExecutionErrorMessage;
@@ -48,8 +50,18 @@ class RecurringTemplateSettings extends NamedEntity {
         return $this->nextExecutionDate;
     }
 
+    /** Tag der letzten erzeugten Rechnung; null, solange die Vorlage nie lief. */
+    public function getLastExecutionDate(): ?DateTime {
+        return $this->lastExecutionDate ?? null;
+    }
+
     public function getEndDate(): ?DateTime {
         return $this->endDate;
+    }
+
+    /** Die erste Rechnung entsteht ein Intervall vor dem Startdatum. */
+    public function isRetroactiveInvoice(): bool {
+        return $this->retroactiveInvoice ?? false;
     }
 
     public function setFinalize(bool $finalize): void {

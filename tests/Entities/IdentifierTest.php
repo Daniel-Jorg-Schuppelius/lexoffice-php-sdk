@@ -19,7 +19,7 @@ use Lexoffice\Entities\Documents\{ContactID as DocumentContactID, DocumentFileID
 use Lexoffice\Entities\Documents\DownPaymentInvoices\ClosingInvoiceID;
 use Lexoffice\Entities\Documents\Invoices\RecurringTemplateID;
 use Lexoffice\Entities\Documents\RecurringTemplates\RecurringTemplateSettingsID;
-use Lexoffice\Entities\EventSubscriptions\SubscriptionID;
+use Lexoffice\Entities\EventSubscriptions\{ResourceID, SubscriptionID};
 use Lexoffice\Entities\Files\FileID;
 use Lexoffice\Entities\PostingCategories\PostingCategoryID;
 use Lexoffice\Entities\PrintLayouts\PrintLayoutID;
@@ -52,6 +52,7 @@ class IdentifierTest extends TestCase {
             'PrintLayouts\PrintLayoutID' => [PrintLayoutID::class, 'id'],
             'RecurringTemplateSettingsID' => [RecurringTemplateSettingsID::class, 'id'],
             'SubscriptionID' => [SubscriptionID::class, 'subscriptionId'],
+            'ResourceID' => [ResourceID::class, 'resourceId'],
             'FileID' => [FileID::class, 'id'],
             'PostingCategoryID' => [PostingCategoryID::class, 'id'],
             'ConnectionID' => [ConnectionID::class, 'connectionId'],

@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Tests\Entities\Documents;
 
-use Lexoffice\Entities\Documents\RecurringTemplates\RecurringTemplate;
+use Lexoffice\Entities\Documents\RecurringTemplates\{RecurringTemplate, RecurringTemplateSettings};
 use PHPUnit\Framework\TestCase;
 
 class RecurringTemplateTest extends TestCase {
@@ -136,8 +136,10 @@ class RecurringTemplateTest extends TestCase {
                 "endDate" => "2023-06-30",
                 "finalize" => true,
                 "shippingType" => "service",
+                "retroactiveInvoice" => true,
                 "executionInterval" => "MONTHLY",
                 "nextExecutionDate" => "2023-03-01",
+                "lastExecutionDate" => "2023-02-01",
                 "lastExecutionFailed" => false,
                 "lastExecutionErrorMessage" => null,
                 "executionStatus" => "ACTIVE",
@@ -145,5 +147,30 @@ class RecurringTemplateTest extends TestCase {
         ];
         $recurringTemplate = new RecurringTemplate($data);
         $this->assertInstanceOf(RecurringTemplate::class, $recurringTemplate);
+
+        $settings = $recurringTemplate->getRecurringTemplateSettings();
+        $this->assertTrue($settings->isRetroactiveInvoice());
+        $this->assertSame('2023-02-01', $settings->getLastExecutionDate()?->format('Y-m-d'));
+
+        // Leser wie die workDiary-Spiegelung gehen über toArray(); unbekannte Felder verwirft das SDK dort still.
+        $array = $recurringTemplate->toArray();
+        $this->assertSame(true, $array['recurringTemplateSettings']['retroactiveInvoice'] ?? null);
+        $this->assertSame('2023-02-01', $array['recurringTemplateSettings']['lastExecutionDate'] ?? null);
+    }
+
+    public function test_settings_without_new_fields_stay_readable(): void {
+        $settings = new RecurringTemplateSettings([
+            "id" => "9c5b8bde-7d36-49e8-af5c-4fbe7dc9fa01",
+            "startDate" => "2023-03-01",
+            "finalize" => false,
+            "shippingType" => "service",
+            "executionInterval" => "MONTHLY",
+            "lastExecutionFailed" => false,
+            "executionStatus" => "ACTIVE",
+        ]);
+
+        $this->assertFalse($settings->isRetroactiveInvoice());
+        $this->assertNull($settings->getLastExecutionDate());
+        $this->assertArrayNotHasKey('lastExecutionDate', $settings->toArray());
     }
 }

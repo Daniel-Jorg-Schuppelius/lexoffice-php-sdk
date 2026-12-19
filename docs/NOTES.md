@@ -161,6 +161,66 @@ diese Fehler sie verhinderten.
 - **Weitere Nullwerte laut Referenz.** `VoucherList\Voucher::$openAmount`
   (z. B. Entwürfe) und `Payment::$paidDate` (nur bei bezahlten Belegen).
 
+### Serienvorlage, Webhooks, Referenzabgleich
+
+**Datum:** 2026-12-19
+
+Anlass: Abgleich mit der HTML-Referenz (letzter Changelog-Eintrag 11.08.2026).
+Das bisherige Werkzeug `tools/check-endpoint-coverage.php` misst nur gegen die
+Postman-Sammlung, und die kennt nicht einmal die `/file`-Unterressource von 2025.
+
+- **Serienvorlage.** `RecurringTemplateSettings` kannte `retroactiveInvoice`
+  (API seit 21.08.2025) und `lastExecutionDate` nicht; `NamedEntity` verwarf
+  beide beim Lesen still, auch in `toArray()`. Neu: `isRetroactiveInvoice()`
+  (fehlt das Feld, `false`) und `getLastExecutionDate()` (null, solange die
+  Vorlage nie lief).
+- **Webhook-Rückruf.** `WebhookCallback` liest den Body (`organizationId`,
+  `eventType`, `resourceId`, `eventDate`). Den Ereignistyp hält sie als Text:
+  `getEventType()` gibt das Enum oder null, `getEventTypeName()` immer den
+  gelieferten Wert, damit ein neuer Typ nicht verloren geht.
+- **Webhook-Signatur.** `Lexoffice\API\WebhookSignature::verify()` prüft
+  `X-Lxo-Signature` (RSA-SHA512, base64) über `CryptoHelper::rsaVerify()` aus
+  dem common-toolkit mit dem öffentlichen Schlüssel aus
+  `https://developers.lexware.io/webhookSignature/public/public_key.pub`.
+  Fehlende oder kaputte Signatur und unbrauchbarer Schlüssel ergeben `false`.
+  Der Test nutzt Lexwares Beispiel-Payload und -Signatur aus der Referenz.
+  Die frühere Aussage in der README, ohne gemeinsames Secret sei keine Prüfung
+  möglich, war falsch: Lexware signiert asymmetrisch.
+- **Referenzabgleich.** `tools/extract-api-reference.php` zieht Feldtabellen,
+  Filterparameter, Anfragen und Ereignistypen nach
+  `docs/lexware-api-reference.json`; `tests/API/ApiReferenceCoverageTest.php`
+  verlangt für jede Tabelle eine Klasse (oder einen Grund), für jedes Feld eine
+  Eigenschaft, für jede Anfrage eine Endpunkt-Methode und gleiche Ereignistypen.
+
+### Signatur über den rohen Body
+
+**Datum:** 2026-12-19
+
+Die Referenz sagt, signiert sei der JSON-Body „without whitespaces and
+linebreaks“. Lexware sendet genau diese kompakte Form; Lexwares
+Beispiel-Payload verifiziert unverändert (`openssl dgst -sha512 -verify`).
+Geprüft wird deshalb der rohe Body. Ein neu kodierter Body (`json_encode`)
+kann abweichen (Escaping, Reihenfolge) und fällt durch.
+
+## Nicht in der API
+
+**Stand:** 2026-12-19
+
+Lexware Office bietet einige Funktionen nur in der Oberfläche an. Die
+Referenz kennt dafür weder Endpunkt noch Feld:
+
+- **Unterlagen in E-Rechnungen einbetten** („Leistungsnachweise“, Timeline
+  9.12.2026): PDF, PNG oder JPEG, höchstens 10 Dateien, zusammen höchstens 10 MB,
+  je Datei 5 MB, Base64 im XML (BG-24). Änderbar nur bis zum Abschließen der
+  Rechnung. Eine per API angelegte Rechnung bekommt Unterlagen also nur, wenn
+  sie als Entwurf angelegt und in Lexware ergänzt wird.
+- **GLN** des Empfängers, der Lieferadresse und die eigene GLN (4.11. und
+  16.12.2026); im Kontakt hängt sie an der Adresse.
+- **Bestellnummer** (BT-13) in der E-Rechnung (4.11.2026).
+
+Taucht eines davon in der Referenz auf, meldet es der Abgleich als neue
+Tabelle oder Anfrage.
+
 ---
 
 *Diese Datei dokumentiert Abweichungen zwischen der offiziellen Lexware API-Dokumentation und unserer lokalen Kopie.*
