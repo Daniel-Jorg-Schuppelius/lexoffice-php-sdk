@@ -45,7 +45,7 @@ class ContactsEndpoint extends PagedEndpointAbstract implements ClassicEndpointI
         self::logDebug('Fetching contact', ['id' => $id->toString()]);
 
         return self::logDebugWithTimer(
-            fn () => Contact::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}")),
+            fn () => Contact::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()))),
             "Contact fetched (ID: {$id->toString()})"
         );
     }
@@ -54,7 +54,7 @@ class ContactsEndpoint extends PagedEndpointAbstract implements ClassicEndpointI
         self::logDebug('Updating contact', ['id' => $id->toString()]);
 
         return self::logInfoWithTimer(function () use ($id, $data) {
-            $response = $this->client->put("{$this->getEndpointUrl()}/{$id->toString()}", [
+            $response = $this->client->put("{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()), [
                 'json' => $data->toArray(),
             ]);
             $body = $this->handleResponse($response, 200);
@@ -71,7 +71,7 @@ class ContactsEndpoint extends PagedEndpointAbstract implements ClassicEndpointI
         self::logDebug('Searching contacts', ['queryParams' => $queryParams]);
 
         return self::logDebugWithTimer(
-            fn () => ContactsPage::fromJson(parent::getContents($queryParams, $options)),
+            fn () => ContactsPage::fromJson(parent::getContents(self::encodeSearchTexts($queryParams), $options)),
             'Contacts search completed'
         );
     }

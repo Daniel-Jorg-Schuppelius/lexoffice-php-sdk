@@ -12,16 +12,22 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Files;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use CommonToolkit\Helper\FileSystem\File as FileHelper;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class File extends NamedEntity implements IdentifiableNamedEntityInterface {
     /** Laut API: pdf, jpg, png und E-Rechnungs-XML, höchstens 5 MB. */
     public const ALLOWED_EXTENSIONS = ['pdf', 'jpg', 'png', 'xml'];
 
-    protected ?FileID $id;
-    protected ?string $filePath;
+    /** „5 MB“ laut API; ob dort 10^6 oder 2^20 zählt, ist nicht belegt, hier gilt die weitere Lesart. */
+    public const MAX_UPLOAD_SIZE = 5 * 1024 * 1024;
+
+    private const ALLOWED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'application/xml', 'text/xml'];
+
+    protected ?FileID $id = null;
+    protected ?string $filePath = null;
     protected ?string $fileName = null;
 
     /**
@@ -53,16 +59,31 @@ class File extends NamedEntity implements IdentifiableNamedEntityInterface {
         return $size === false ? 0 : $size;
     }
 
+    /**
+     * Lokale Datei: vorhanden, höchstens {@see MAX_UPLOAD_SIZE} groß und von
+     * einem erlaubten Typ. Ohne lokale Datei zählt die ID in Lexware.
+     */
     public function isValid(): bool {
-        if (isset($this->filePath) && file_exists($this->filePath)) {
-            $extension = strtolower(pathinfo($this->getFileName(), PATHINFO_EXTENSION));
-
-            if (in_array($extension, self::ALLOWED_EXTENSIONS)) {
-                if ($this->getFileSize() <= 5000000) {
-                    return true;
-                }
-            }
+        if ($this->filePath === null) {
+            return isset($this->id);
         }
-        return isset($this->id);
+
+        return is_file($this->filePath)
+            && $this->getFileSize() <= self::MAX_UPLOAD_SIZE
+            && $this->hasAllowedType();
+    }
+
+    /** Endung des Upload-Namens; passt sie nicht, entscheidet der Inhalt. */
+    public function hasAllowedType(): bool {
+        if (in_array(strtolower(pathinfo($this->getFileName(), PATHINFO_EXTENSION)), self::ALLOWED_EXTENSIONS, true)) {
+            return true;
+        }
+        if ($this->filePath === null || !is_file($this->filePath) || !is_readable($this->filePath)) {
+            return false;
+        }
+
+        $head = (string) FileHelper::readPartial($this->filePath, 8192);
+
+        return $head !== '' && in_array(FileHelper::mimeTypeFromContent($head), self::ALLOWED_MIME_TYPES, true);
     }
 }

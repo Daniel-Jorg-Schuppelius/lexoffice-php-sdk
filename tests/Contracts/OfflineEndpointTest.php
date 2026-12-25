@@ -40,6 +40,28 @@ abstract class OfflineEndpointTest extends TestCase {
     }
 
     /**
+     * Smallest sales document that passes isValid() for all document types
+     *
+     * @return array<string, mixed>
+     */
+    protected static function documentPayload(): array {
+        return [
+            'voucherDate' => '2026-10-21T00:00:00.000+02:00',
+            'address' => ['name' => 'Test Customer', 'countryCode' => 'DE'],
+            'lineItems' => [[
+                'type' => 'custom',
+                'name' => 'Test Item',
+                'quantity' => 1,
+                'unitName' => 'Stück',
+                'unitPrice' => ['currency' => 'EUR', 'netAmount' => 100.0, 'taxRatePercentage' => 19.0],
+            ]],
+            'totalPrice' => ['currency' => 'EUR'],
+            'taxConditions' => ['taxType' => 'net'],
+            'shippingConditions' => ['shippingDate' => '2026-10-21T00:00:00.000+02:00', 'shippingType' => 'service'],
+        ];
+    }
+
+    /**
      * Assert that a request was made with the given method and URI
      */
     protected function assertRequestMade(string $method, string $uriPattern): void {

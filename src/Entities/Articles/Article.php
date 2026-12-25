@@ -12,30 +12,30 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Articles;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\{ArchivableNamedEntityInterface, IdentifiableNamedEntityInterface, VersionableNamedEntityInterface};
 use APIToolkit\Entities\Version;
 use DateTime;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Contracts\Interfaces\{ExtendedTimestampableNamedEntityInterface, OrganizationIdentifiableNamedEntityInterface};
 use Lexoffice\Entities\Profile\OrganizationID;
 use Lexoffice\Enums\ArticleType;
 use Psr\Log\LoggerInterface;
 
 class Article extends NamedEntity implements ArchivableNamedEntityInterface, ExtendedTimestampableNamedEntityInterface, IdentifiableNamedEntityInterface, OrganizationIdentifiableNamedEntityInterface, VersionableNamedEntityInterface {
-    protected ?ArticleID $id;
-    protected ?OrganizationID $organizationId;
-    protected ?DateTime $createdDate;
-    protected ?DateTime $updatedDate;
-    protected ?bool $archived;
+    protected ?ArticleID $id = null;
+    protected ?OrganizationID $organizationId = null;
+    protected ?DateTime $createdDate = null;
+    protected ?DateTime $updatedDate = null;
+    protected ?bool $archived = null;
     protected string $title;
-    protected ?string $description;
-    protected ArticleType $type;
-    protected ?string $articleNumber;
-    protected ?string $gtin;
-    protected ?string $note;
+    protected ?string $description = null;
+    protected ?ArticleType $type = null;
+    protected ?string $articleNumber = null;
+    protected ?string $gtin = null;
+    protected ?string $note = null;
     protected string $unitName;
     protected Price $price;
-    protected ?Version $version;
+    protected ?Version $version = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -76,7 +76,7 @@ class Article extends NamedEntity implements ArchivableNamedEntityInterface, Ext
         return $this->description ?? null;
     }
 
-    public function getType(): ArticleType {
+    public function getType(): ?ArticleType {
         return $this->type;
     }
 
@@ -138,5 +138,12 @@ class Article extends NamedEntity implements ArchivableNamedEntityInterface, Ext
 
     public function setPrice(Price $price): void {
         $this->price = $price;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function requiredEnums(): array {
+        return ['type'];
     }
 }

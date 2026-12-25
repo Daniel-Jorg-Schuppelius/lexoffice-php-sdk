@@ -17,9 +17,10 @@ use Lexoffice\Entities\Documents\{ExtendedLineItems, PaymentConditions, Shipping
 use Psr\Log\LoggerInterface;
 
 class RecurringTemplate extends NamedDocument {
-    protected ExtendedLineItems $lineItems;
-    protected PaymentConditions $paymentConditions;
-    protected ShippingConditions $shippingConditions;
+    /** Positionen, Zahlungs- und Versandbedingungen liefert nur der Einzelabruf, nicht die Liste. */
+    protected ?ExtendedLineItems $lineItems = null;
+    protected ?PaymentConditions $paymentConditions = null;
+    protected ?ShippingConditions $shippingConditions = null;
     protected RecurringTemplateSettings $recurringTemplateSettings;
 
     /**
@@ -29,15 +30,15 @@ class RecurringTemplate extends NamedDocument {
         parent::__construct($data, $logger);
     }
 
-    public function getExtendedLineItems(): ExtendedLineItems {
+    public function getExtendedLineItems(): ?ExtendedLineItems {
         return $this->lineItems;
     }
 
-    public function getPaymentConditions(): PaymentConditions {
+    public function getPaymentConditions(): ?PaymentConditions {
         return $this->paymentConditions;
     }
 
-    public function getShippingConditions(): ShippingConditions {
+    public function getShippingConditions(): ?ShippingConditions {
         return $this->shippingConditions;
     }
 

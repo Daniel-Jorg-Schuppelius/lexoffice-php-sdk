@@ -12,15 +12,15 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Entities\PaymentConditions\PaymentDiscountConditions;
 use Psr\Log\LoggerInterface;
 
 class PaymentConditions extends NamedEntity {
     protected string $paymentTermLabel;
-    protected ?string $paymentTermLabelTemplate;
+    protected ?string $paymentTermLabelTemplate = null;
     protected int $paymentTermDuration;
-    protected PaymentDiscountConditions $paymentDiscountConditions;
+    protected ?PaymentDiscountConditions $paymentDiscountConditions = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -41,7 +41,7 @@ class PaymentConditions extends NamedEntity {
         return $this->paymentTermDuration;
     }
 
-    public function getPaymentDiscountConditions(): PaymentDiscountConditions {
+    public function getPaymentDiscountConditions(): ?PaymentDiscountConditions {
         return $this->paymentDiscountConditions;
     }
 

@@ -12,12 +12,13 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class XRechnung extends NamedEntity {
     protected string $buyerReference;
-    protected string $vendorNumberAtCustomer;
+    /** Nur am Kontakt; die Rechnung führt allein `buyerReference`. */
+    protected ?string $vendorNumberAtCustomer = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -30,7 +31,7 @@ class XRechnung extends NamedEntity {
         return $this->buyerReference;
     }
 
-    public function getVendorNumberAtCustomer(): string {
+    public function getVendorNumberAtCustomer(): ?string {
         return $this->vendorNumberAtCustomer;
     }
 

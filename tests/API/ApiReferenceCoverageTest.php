@@ -13,7 +13,7 @@ declare(strict_types=1);
 namespace Tests\API;
 
 use APIToolkit\Contracts\Abstracts\NamedValue;
-use APIToolkit\Entities\Common\Address as ContactAddress;
+use Lexoffice\Entities\{Address as ContactAddress, XRechnung};
 use Lexoffice\Entities\Articles\{Article, Price};
 use Lexoffice\Entities\Contacts\{Addresses, Company, Contact, ContactPerson, ContactsPage, EmailAddresses, Person, PhoneNumbers, Role, Roles};
 use Lexoffice\Entities\Countries\Country;
@@ -34,7 +34,6 @@ use Lexoffice\Entities\PrintLayouts\PrintLayout;
 use Lexoffice\Entities\Profile\{Created, Profile};
 use Lexoffice\Entities\VoucherList\Voucher as VoucherListEntry;
 use Lexoffice\Entities\Vouchers\{Voucher, VoucherItem};
-use Lexoffice\Entities\XRechnung;
 use Lexoffice\Enums\{BusinessFeatureType, EventType};
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

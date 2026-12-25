@@ -15,7 +15,7 @@ namespace Lexoffice\Entities\Documents;
 use Psr\Log\LoggerInterface;
 
 class ExtendedLineItem extends LineItem {
-    protected ?float $discountPercentage;
+    protected ?float $discountPercentage = null;
 
     /**
      * @param array<string, mixed>|object|null $data

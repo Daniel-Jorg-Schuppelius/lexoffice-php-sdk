@@ -12,21 +12,21 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\PostingCategories;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Enums\PostingCategoryType;
 use Psr\Log\LoggerInterface;
 
 class PostingCategory extends NamedEntity implements IdentifiableNamedEntityInterface {
     protected PostingCategoryID $id;
     protected string $name;
-    protected PostingCategoryType $type;
-    protected ?bool $organizationDefault;
+    protected ?PostingCategoryType $type = null;
+    protected ?bool $organizationDefault = null;
     protected bool $contactRequired;
     protected bool $splitAllowed;
     protected string $groupName;
-    protected ?string $paymentTermLabelTemplate;
-    protected ?int $paymentTermDuration;
+    protected ?string $paymentTermLabelTemplate = null;
+    protected ?int $paymentTermDuration = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -43,7 +43,7 @@ class PostingCategory extends NamedEntity implements IdentifiableNamedEntityInte
         return $this->name;
     }
 
-    public function getType(): PostingCategoryType {
+    public function getType(): ?PostingCategoryType {
         return $this->type;
     }
 
@@ -69,5 +69,12 @@ class PostingCategory extends NamedEntity implements IdentifiableNamedEntityInte
 
     public function isSplitAllowed(): bool {
         return $this->splitAllowed;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function requiredEnums(): array {
+        return ['type'];
     }
 }

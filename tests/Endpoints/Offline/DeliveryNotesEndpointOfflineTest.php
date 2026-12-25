@@ -90,7 +90,7 @@ class DeliveryNotesEndpointOfflineTest extends OfflineEndpointTest {
 
     public function test_pursue_delivery_note(): void {
         $voucherId = new VoucherID('previous-voucher-id-12345');
-        $result = $this->endpoint->pursue($voucherId, false);
+        $result = $this->endpoint->pursue($voucherId, false, new DeliveryNote(self::documentPayload()));
 
         $this->assertInstanceOf(DeliveryNoteResource::class, $result);
         $this->assertRequestMade('POST', 'delivery-notes*precedingSalesVoucherId*');

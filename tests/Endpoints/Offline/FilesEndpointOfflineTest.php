@@ -128,6 +128,56 @@ class FilesEndpointOfflineTest extends OfflineEndpointTest {
         $this->assertSame('1deeb1c1-47d6-43f9-9512-c18dd37826fe', $resource->getVoucherId()?->toString());
     }
 
+    /** lexoffice-13: vorher ging jede Datei hinaus und scheiterte erst bei Lexware. */
+    public function test_upload_rejects_an_unsupported_file_type(): void {
+        $localFile = $this->tmpDir . '/brief.docx';
+        file_put_contents($localFile, "PK\x03\x04 kein Beleg");
+
+        try {
+            $this->endpoint->upload(new File(['filePath' => $localFile]));
+            $this->fail('Dateityp wurde angenommen');
+        } catch (InvalidArgumentException) {
+            $this->assertNoRequestsMade();
+        }
+    }
+
+    /** lexoffice-13: „5 MB“ großzügig gelesen; darüber lehnt Lexware sicher ab. */
+    public function test_upload_rejects_a_file_above_the_size_limit(): void {
+        $localFile = $this->tmpDir . '/gross.pdf';
+        file_put_contents($localFile, '%PDF-1.4' . str_repeat('x', File::MAX_UPLOAD_SIZE));
+        $this->assertFalse((new File(['filePath' => $localFile]))->isValid());
+
+        try {
+            $this->endpoint->upload(new File(['filePath' => $localFile]));
+            $this->fail('Dateigröße wurde angenommen');
+        } catch (InvalidArgumentException) {
+            $this->assertNoRequestsMade();
+        }
+    }
+
+    /** Fehlt die Endung, entscheidet der Inhalt. */
+    public function test_upload_accepts_a_known_content_without_extension(): void {
+        $this->mockClient->clearResponses();
+        $this->mockClient->addResponse('POST', 'files', 202, '{"id": "8118c402-1c70-4da1-a9f1-a22f480cc623"}');
+        $localFile = $this->tmpDir . '/b7f3a9';
+        file_put_contents($localFile, "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n");
+
+        $file = new File(['filePath' => $localFile]);
+        $this->assertTrue($file->isValid());
+        $this->endpoint->upload($file);
+
+        $this->assertRequestMade('POST', 'files');
+    }
+
+    /** lexoffice-13: eine ID macht eine unbrauchbare lokale Datei nicht hochladbar. */
+    public function test_file_id_does_not_validate_a_local_file(): void {
+        $id = '8118c402-1c70-4da1-a9f1-a22f480cc623';
+
+        $this->assertTrue((new File(['id' => $id]))->isValid());
+        $this->assertNull((new File(['id' => $id]))->getFilePath());
+        $this->assertFalse((new File(['id' => $id, 'filePath' => $this->tmpDir . '/fehlt.pdf']))->isValid());
+    }
+
     public function test_xml_is_a_valid_upload_and_the_upload_name_is_free(): void {
         $localFile = $this->tmpDir . '/b7f3a9.bin';
         file_put_contents($localFile, '<?xml version="1.0"?><Invoice/>');

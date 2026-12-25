@@ -22,10 +22,10 @@ class Voucher extends BaseVoucher {
     use MoneyAccessorTrait;
 
     /** Unbekannte (neue) Arten werden null, statt die Seite scheitern zu lassen. */
-    protected ?VoucherType $voucherType;
+    protected ?VoucherType $voucherType = null;
     protected float $totalAmount;
     /** Laut API null u. a. bei Entwürfen und Belegen ohne Zahlung. */
-    protected ?float $openAmount;
+    protected ?float $openAmount = null;
     protected CurrencyCode $currency;
     protected bool $archived;
 

@@ -18,7 +18,6 @@ use InvalidArgumentException;
 use Lexoffice\Contracts\Abstracts\API\DocumentEndpointAbstract;
 use Lexoffice\Entities\Documents\OrderConfirmations\{OrderConfirmation, OrderConfirmationResource};
 use Lexoffice\Entities\Vouchers\VoucherID;
-use stdClass;
 
 class OrderConfirmationsEndpoint extends DocumentEndpointAbstract {
     protected string $endpoint = 'order-confirmations';
@@ -48,24 +47,12 @@ class OrderConfirmationsEndpoint extends DocumentEndpointAbstract {
         self::logDebug('Fetching order confirmation', ['id' => $id->toString()]);
 
         return self::logDebugWithTimer(
-            fn () => OrderConfirmation::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}")),
+            fn () => OrderConfirmation::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()))),
             "Order confirmation fetched (ID: {$id->toString()})"
         );
     }
 
     public function pursue(VoucherID $id, bool $finalize = false, ?NamedEntityInterface $data = null): OrderConfirmationResource {
-        if ($data !== null) {
-            return $this->create($data, $id, $finalize);
-        }
-
-        self::logDebug('Pursuing order confirmation from voucher', ['voucherId' => $id->toString()]);
-
-        return self::logInfoWithTimer(function () use ($id) {
-            $url = "{$this->getEndpointUrl()}?precedingSalesVoucherId={$id->toString()}";
-            $response = $this->client->post($url, ['json' => new stdClass]);
-            $body = $this->handleResponse($response, 201);
-
-            return OrderConfirmationResource::fromJson($body);
-        }, "Order confirmation pursued from voucher (ID: {$id->toString()})");
+        return $this->create(self::requireDocument($data), $id, $finalize);
     }
 }

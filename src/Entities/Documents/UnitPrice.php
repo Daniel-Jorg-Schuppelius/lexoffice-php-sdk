@@ -12,18 +12,18 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
-use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\Enums\CurrencyCode;
 use CommonToolkit\ValueObjects\Money;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
+use Lexoffice\Contracts\Traits\UnitPriceMoneyTrait;
 use Psr\Log\LoggerInterface;
 
 class UnitPrice extends NamedEntity {
-    use MoneyAccessorTrait;
+    use UnitPriceMoneyTrait;
 
     protected CurrencyCode $currency;
-    protected ?float $netAmount;
-    protected ?float $grossAmount;
+    protected ?float $netAmount = null;
+    protected ?float $grossAmount = null;
 
     /**
      * Pflichtfeld laut API, ohne Vorgabe: ein fehlender Satz ginge sonst als
@@ -52,13 +52,13 @@ class UnitPrice extends NamedEntity {
      */
     public function getNetAmount(): ?Money {
         if (isset($this->netAmount)) {
-            return $this->toMoney($this->netAmount);
+            return $this->unitPrice($this->exactUnitPrice($this->netAmount));
         }
         if (!isset($this->grossAmount, $this->taxRatePercentage)) {
             return null;
         }
 
-        return $this->toMoney($this->grossAmount)?->dividedBy(1 + $this->taxRatePercentage / 100);
+        return $this->unitPrice($this->exactUnitPrice($this->grossAmount)?->dividedBy(1 + $this->taxRatePercentage / 100));
     }
 
     /**
@@ -66,13 +66,13 @@ class UnitPrice extends NamedEntity {
      */
     public function getGrossAmount(): ?Money {
         if (isset($this->grossAmount)) {
-            return $this->toMoney($this->grossAmount);
+            return $this->unitPrice($this->exactUnitPrice($this->grossAmount));
         }
         if (!isset($this->netAmount, $this->taxRatePercentage)) {
             return null;
         }
 
-        return $this->toMoney($this->netAmount)?->plusPercentage($this->taxRatePercentage);
+        return $this->unitPrice($this->exactUnitPrice($this->netAmount)?->plusPercentage($this->taxRatePercentage));
     }
 
     public function getTaxRatePercentage(): ?float {

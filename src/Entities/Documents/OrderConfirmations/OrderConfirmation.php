@@ -18,9 +18,9 @@ use Psr\Log\LoggerInterface;
 
 class OrderConfirmation extends NamedDocument {
     protected ExtendedLineItems $lineItems;
-    protected PaymentConditions $paymentConditions;
+    protected ?PaymentConditions $paymentConditions = null;
     protected ShippingConditions $shippingConditions;
-    protected string $deliveryTerms;
+    protected ?string $deliveryTerms = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -42,7 +42,7 @@ class OrderConfirmation extends NamedDocument {
         return $this->lineItems;
     }
 
-    public function getPaymentConditions(): PaymentConditions {
+    public function getPaymentConditions(): ?PaymentConditions {
         return $this->paymentConditions;
     }
 
@@ -50,7 +50,7 @@ class OrderConfirmation extends NamedDocument {
         return $this->shippingConditions;
     }
 
-    public function getDeliveryTerms(): string {
+    public function getDeliveryTerms(): ?string {
         return $this->deliveryTerms;
     }
 

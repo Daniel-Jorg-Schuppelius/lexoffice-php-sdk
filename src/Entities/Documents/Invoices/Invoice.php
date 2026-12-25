@@ -16,23 +16,22 @@ use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
 use Lexoffice\Contracts\Abstracts\NamedDocument;
-use Lexoffice\Entities\Documents\{Address, ExtendedLineItems, PaymentConditions, PrintLayoutID, ShippingConditions, TaxConditions, TotalPrice};
+use Lexoffice\Entities\Documents\{ExtendedLineItems, PaymentConditions, ShippingConditions, TotalPrice};
 use Lexoffice\Entities\XRechnung;
-use Lexoffice\Enums\Language;
 use Psr\Log\LoggerInterface;
 
 class Invoice extends NamedDocument {
     use MoneyAccessorTrait;
 
-    protected ?DateTime $dueDate;
-    protected ?XRechnung $xRechnung;
+    protected ?DateTime $dueDate = null;
+    protected ?XRechnung $xRechnung = null;
     protected ExtendedLineItems $lineItems;
-    protected ?PaymentConditions $paymentConditions;
+    protected ?PaymentConditions $paymentConditions = null;
     protected ShippingConditions $shippingConditions;
-    protected ?float $claimedGrossAmount;
-    protected ?bool $closingInvoice;
-    protected ?DownPaymentDeductions $downPaymentDeductions;
-    protected ?RecurringTemplateID $recurringTemplateId;
+    protected ?float $claimedGrossAmount = null;
+    protected ?bool $closingInvoice = null;
+    protected ?DownPaymentDeductions $downPaymentDeductions = null;
+    protected ?RecurringTemplateID $recurringTemplateId = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -95,28 +94,8 @@ class Invoice extends NamedDocument {
         return $this->recurringTemplateId ?? null;
     }
 
-    public function setLanguage(Language $language): void {
-        $this->language = $language;
-    }
-
-    public function setVoucherDate(DateTime $voucherDate): void {
-        $this->voucherDate = $voucherDate;
-    }
-
-    public function setAddress(Address $address): void {
-        $this->address = $address;
-    }
-
     public function setLineItems(ExtendedLineItems $lineItems): void {
         $this->lineItems = $lineItems;
-    }
-
-    public function setTotalPrice(TotalPrice $totalPrice): void {
-        $this->totalPrice = $totalPrice;
-    }
-
-    public function setTaxConditions(TaxConditions $taxConditions): void {
-        $this->taxConditions = $taxConditions;
     }
 
     public function setPaymentConditions(PaymentConditions $paymentConditions): void {
@@ -129,21 +108,5 @@ class Invoice extends NamedDocument {
 
     public function setRecurringTemplateId(RecurringTemplateID $recurringTemplateId): void {
         $this->recurringTemplateId = $recurringTemplateId;
-    }
-
-    public function setPrintLayoutId(PrintLayoutID $printLayoutID): void {
-        $this->printLayoutId = $printLayoutID;
-    }
-
-    public function setTitle(string $title): void {
-        $this->title = $title;
-    }
-
-    public function setIntroduction(string $introduction): void {
-        $this->introduction = $introduction;
-    }
-
-    public function setRemark(string $remark): void {
-        $this->remark = $remark;
     }
 }

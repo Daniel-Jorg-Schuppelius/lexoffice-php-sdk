@@ -23,19 +23,23 @@ use Lexoffice\Entities\Vouchers\VoucherID;
 class QuotationsEndpoint extends DocumentEndpointAbstract {
     protected string $endpoint = 'quotations';
 
+    /**
+     * @param ID|null $id ohne Wirkung: ein Angebot steht am Anfang der Belegkette
+     *                    und hat keinen Vorgänger
+     */
     public function create(NamedEntityInterface $data, ?ID $id = null, bool $finalize = false): QuotationResource {
         if (!$data->isValid()) {
             self::logErrorAndThrow(InvalidArgumentException::class, 'Quotation data is not valid');
         }
 
+        if ($id !== null) {
+            self::logWarning('Quotations have no preceding voucher, ignoring $id', ['id' => $id->toString()]);
+        }
+
         self::logDebug('Creating quotation', ['endpoint' => $this->endpoint, 'finalize' => $finalize]);
 
         return self::logInfoWithTimer(function () use ($data, $finalize) {
-            $url = $this->getEndpointUrl();
-            if ($finalize) {
-                $url .= '?finalize=true';
-            }
-            $response = $this->client->post($url, [
+            $response = $this->client->post($this->createUrl(null, $finalize), [
                 'json' => $data->toArray(),
             ]);
             $body = $this->handleResponse($response, 201);
@@ -52,7 +56,7 @@ class QuotationsEndpoint extends DocumentEndpointAbstract {
         self::logDebug('Fetching quotation', ['id' => $id->toString()]);
 
         return self::logDebugWithTimer(
-            fn () => Quotation::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}")),
+            fn () => Quotation::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()))),
             "Quotation fetched (ID: {$id->toString()})"
         );
     }

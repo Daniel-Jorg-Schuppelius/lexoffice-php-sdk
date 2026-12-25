@@ -13,8 +13,8 @@ declare(strict_types=1);
 namespace Lexoffice\Entities\Documents;
 
 use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
-use APIToolkit\Entities\Common\Address as CommonAddress;
 use CommonToolkit\Enums\CountryCode;
+use Lexoffice\Entities\Address as LexwareAddress;
 use Lexoffice\Entities\Contacts\ContactID as ContactsContactID;
 use Psr\Log\LoggerInterface;
 
@@ -26,11 +26,11 @@ use Psr\Log\LoggerInterface;
  * Land nur, wenn es angegeben wurde — sonst überschriebe DE das Land eines
  * referenzierten Auslandskontakts.
  */
-class Address extends CommonAddress {
-    protected ?ContactID $contactId;
-    protected ?string $name;
+class Address extends LexwareAddress {
+    protected ?ContactID $contactId = null;
+    protected ?string $name = null;
     /** Laut API eine Zeichenkette (Name der Kontaktperson), nur lesbar. */
-    protected ?string $contactPerson;
+    protected ?string $contactPerson = null;
 
     private bool $countryCodeGiven = false;
 

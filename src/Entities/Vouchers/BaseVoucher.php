@@ -12,24 +12,24 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Vouchers;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use DateTime;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Contracts\Interfaces\ExtendedTimestampableNamedEntityInterface;
 use Lexoffice\Entities\Contacts\ContactID as ContactsContactID;
 use Lexoffice\Enums\VoucherStatus;
 use Psr\Log\LoggerInterface;
 
 class BaseVoucher extends NamedEntity implements ExtendedTimestampableNamedEntityInterface, IdentifiableNamedEntityInterface {
-    protected ?VoucherID $id;
-    protected ?VoucherStatus $voucherStatus;
-    protected ?string $voucherNumber;
-    protected ?DateTime $voucherDate;
-    protected ?DateTime $dueDate;
-    protected ?string $contactName;
-    protected ?ContactID $contactId;
-    protected ?DateTime $createdDate;
-    protected ?DateTime $updatedDate;
+    protected ?VoucherID $id = null;
+    protected ?VoucherStatus $voucherStatus = null;
+    protected ?string $voucherNumber = null;
+    protected ?DateTime $voucherDate = null;
+    protected ?DateTime $dueDate = null;
+    protected ?string $contactName = null;
+    protected ?ContactID $contactId = null;
+    protected ?DateTime $createdDate = null;
+    protected ?DateTime $updatedDate = null;
 
     /**
      * @param array<string, mixed>|object|null $data

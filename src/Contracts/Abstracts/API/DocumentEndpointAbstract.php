@@ -15,6 +15,7 @@ namespace Lexoffice\Contracts\Abstracts\API;
 use APIToolkit\Contracts\Abstracts\API\EndpointAbstract;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
 use APIToolkit\Entities\ID;
+use InvalidArgumentException;
 use Lexoffice\Contracts\Interfaces\API\DocumentEndpointInterface;
 use Lexoffice\Contracts\Interfaces\ResourceNamedEntityInterface;
 use Lexoffice\Contracts\Traits\FileDownloadTrait;
@@ -33,8 +34,13 @@ abstract class DocumentEndpointAbstract extends EndpointAbstract implements Docu
     abstract public function get(?ID $id = null): NamedEntityInterface;
 
     /**
-     * Beleg aus einem Vorgänger fortführen. Lexware erwartet den vollständigen
-     * Beleg im Body; mit `$data` entspricht der Aufruf `create($data, $id, $finalize)`.
+     * Beleg aus einem Vorgänger fortführen: entspricht `create($data, $id, $finalize)`.
+     *
+     * Lexware erwartet den vollständigen Beleg im Body, der Vorgänger allein
+     * genügt nicht. `$data` ist deshalb Pflicht und nur wegen der bestehenden
+     * Signatur nullbar.
+     *
+     * @throws InvalidArgumentException ohne `$data`
      */
     abstract public function pursue(VoucherID $id, bool $finalize = false, ?NamedEntityInterface $data = null): ResourceNamedEntityInterface;
 
@@ -45,7 +51,7 @@ abstract class DocumentEndpointAbstract extends EndpointAbstract implements Docu
         self::logDebug('Rendering document', ['id' => $id->toString(), 'endpoint' => $this->endpoint]);
 
         return self::logInfoWithTimer(function () use ($id) {
-            $response = $this->client->get("{$this->getEndpointUrl()}/{$id->toString()}/document");
+            $response = $this->client->get("{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()) . '/document');
             $body = $this->handleResponse($response, 200);
 
             return DocumentFileID::fromJson($body);
@@ -58,7 +64,16 @@ abstract class DocumentEndpointAbstract extends EndpointAbstract implements Docu
      * hat keine Datei (409).
      */
     public function downloadContent(ID $id, string $accept = '*/*'): FileContent {
-        return $this->fetchFileContent("{$this->getEndpointUrl()}/{$id->toString()}/file", $accept);
+        return $this->fetchFileContent("{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()) . '/file', $accept);
+    }
+
+    /** Beleg für {@see pursue()}; ohne ihn ginge ein leerer Body hinaus. */
+    protected static function requireDocument(?NamedEntityInterface $data): NamedEntityInterface {
+        if ($data === null) {
+            self::logErrorAndThrow(InvalidArgumentException::class, '$data is required for pursuing a voucher: Lexware expects the complete document');
+        }
+
+        return $data;
     }
 
     /**

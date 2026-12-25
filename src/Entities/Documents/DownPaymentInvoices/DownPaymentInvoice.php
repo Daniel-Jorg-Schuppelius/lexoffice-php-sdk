@@ -18,11 +18,11 @@ use Lexoffice\Entities\Documents\{ExtendedLineItems, PaymentConditions, Shipping
 use Psr\Log\LoggerInterface;
 
 class DownPaymentInvoice extends NamedDocument {
-    protected ?DateTime $dueDate;
-    protected ?ExtendedLineItems $lineItems;
-    protected ?PaymentConditions $paymentConditions;
-    protected ?ShippingConditions $shippingConditions;
-    protected ?ClosingInvoiceID $closingInvoiceId;
+    protected ?DateTime $dueDate = null;
+    protected ?ExtendedLineItems $lineItems = null;
+    protected ?PaymentConditions $paymentConditions = null;
+    protected ?ShippingConditions $shippingConditions = null;
+    protected ?ClosingInvoiceID $closingInvoiceId = null;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -69,6 +69,10 @@ abstract class TransportTestCase extends TestCase {
         ]);
     }
 
+    protected function requestCount(): int {
+        return count($this->requests);
+    }
+
     protected function lastRequest(): RequestInterface {
         $request = end($this->requests);
         $this->assertNotFalse($request, 'Es wurde keine Anfrage gesendet.');

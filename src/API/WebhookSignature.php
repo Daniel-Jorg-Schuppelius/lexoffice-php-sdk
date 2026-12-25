@@ -22,6 +22,12 @@ use InvalidArgumentException;
  *
  * Geprüft wird der Body so, wie er ankam: Lexware signiert das kompakte JSON,
  * ein neu kodierter Body passt nicht mehr.
+ *
+ * Eine gültige Signatur sagt nur „von Lexware“. Der Schlüssel ist für alle
+ * Organisationen derselbe, und der Body nennt weder Empfänger noch Einmalwert.
+ * Der Abnehmer vergleicht deshalb die `organizationId` mit der seiner
+ * Verbindung ({@see \Lexoffice\API\Endpoints\ProfileEndpoint::get()}) und
+ * verwirft Wiederholungen, etwa über einen Hash des Bodys.
  */
 final class WebhookSignature {
     public const HEADER = 'X-Lxo-Signature';
@@ -47,7 +53,8 @@ final class WebhookSignature {
     /**
      * Fail closed: fehlende, unlesbare oder falsche Signatur und ein
      * unbrauchbarer Schlüssel ergeben false. `$publicKey` nur setzen, wenn
-     * Lexware den Schlüssel wechselt und das SDK ihn noch nicht kennt.
+     * Lexware den Schlüssel wechselt und das SDK ihn noch nicht kennt; der Wert
+     * kommt aus der Konfiguration, nie aus der Anfrage.
      */
     public static function verify(string $rawBody, ?string $signature, ?string $publicKey = null): bool {
         $signature = trim($signature ?? '');

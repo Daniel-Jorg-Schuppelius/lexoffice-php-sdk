@@ -17,14 +17,21 @@ use InvalidArgumentException;
 use Lexoffice\Contracts\Abstracts\PagedEndpointAbstract;
 use Lexoffice\Contracts\Interfaces\API\SearchableEndpointInterface;
 use Lexoffice\Entities\VoucherList\{VoucherListPage, Vouchers};
+use RuntimeException;
 
 class VoucherListEndpoint extends PagedEndpointAbstract implements SearchableEndpointInterface {
     protected string $endpoint = 'voucherlist';
 
+    /**
+     * Alle Belege, über sämtliche Seiten gelesen (eine Anfrage je 250 Belege).
+     * Ab 10 000 Belegen lehnt Lexware ab; dann {@see searchAll()} je Zeitraum.
+     *
+     * @throws RuntimeException wenn Lexware vor der angekündigten letzten Seite endet
+     */
     public function get(?ID $id = null): Vouchers {
         self::logDebug('Getting all vouchers');
 
-        return $this->search(['voucherType' => 'any', 'voucherStatus' => 'any'])->getContent();
+        return new Vouchers(iterator_to_array($this->searchAll(['voucherType' => 'any', 'voucherStatus' => 'any'], self::MAX_PAGE_SIZE), false));
     }
 
     public function search(array $queryParams = [], array $options = []): VoucherListPage {
@@ -37,7 +44,7 @@ class VoucherListEndpoint extends PagedEndpointAbstract implements SearchableEnd
         self::logDebug('Searching voucher list', ['queryParams' => $queryParams]);
 
         return self::logDebugWithTimer(
-            fn () => VoucherListPage::fromJson(parent::getContents($queryParams, $options)),
+            fn () => VoucherListPage::fromJson(parent::getContents(self::encodeSearchTexts($queryParams), $options)),
             'Voucher list search completed'
         );
     }

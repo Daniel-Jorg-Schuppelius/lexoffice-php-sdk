@@ -12,21 +12,21 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\Enums\CurrencyCode;
 use CommonToolkit\ValueObjects\Money;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class TotalPrice extends NamedEntity {
     use MoneyAccessorTrait;
 
     protected CurrencyCode $currency;
-    protected ?float $totalNetAmount;
-    protected ?float $totalGrossAmount;
-    protected ?float $totalTaxAmount;
-    protected ?float $totalDiscountAbsolute;
-    protected ?float $totalDiscountPercentage;
+    protected ?float $totalNetAmount = null;
+    protected ?float $totalGrossAmount = null;
+    protected ?float $totalTaxAmount = null;
+    protected ?float $totalDiscountAbsolute = null;
+    protected ?float $totalDiscountPercentage = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -35,8 +35,11 @@ class TotalPrice extends NamedEntity {
         parent::__construct($data, $logger);
     }
 
+    /**
+     * Belegwährung; ohne eigenes Feld gilt wie im MoneyAccessorTrait der Euro.
+     */
     public function getCurrency(): CurrencyCode {
-        return $this->currency;
+        return $this->entityCurrency();
     }
 
     public function getTotalNetAmount(): ?Money {

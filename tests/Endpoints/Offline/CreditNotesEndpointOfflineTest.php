@@ -98,7 +98,7 @@ class CreditNotesEndpointOfflineTest extends OfflineEndpointTest {
 
     public function test_pursue_credit_note(): void {
         $voucherId = new VoucherID('previous-voucher-id-12345');
-        $result = $this->endpoint->pursue($voucherId, false);
+        $result = $this->endpoint->pursue($voucherId, false, new CreditNote(self::documentPayload()));
 
         $this->assertInstanceOf(CreditNoteResource::class, $result);
         $this->assertRequestMade('POST', 'credit-notes*precedingSalesVoucherId*');

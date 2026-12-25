@@ -12,14 +12,14 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Contacts;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class EmailAddresses extends NamedEntity {
-    protected ?EmailAddressList $business;
-    protected ?EmailAddressList $office;
-    protected ?EmailAddressList $private;
-    protected ?EmailAddressList $other;
+    protected ?EmailAddressList $business = null;
+    protected ?EmailAddressList $office = null;
+    protected ?EmailAddressList $private = null;
+    protected ?EmailAddressList $other = null;
 
     /**
      * @param mixed $data

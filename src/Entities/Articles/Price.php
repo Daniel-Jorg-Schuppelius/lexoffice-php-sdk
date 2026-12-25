@@ -12,18 +12,18 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Articles;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
-use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\ValueObjects\Money;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
+use Lexoffice\Contracts\Traits\UnitPriceMoneyTrait;
 use Lexoffice\Enums\LeadingPrice;
 use Psr\Log\LoggerInterface;
 
 class Price extends NamedEntity {
-    use MoneyAccessorTrait;
+    use UnitPriceMoneyTrait;
 
-    protected ?float $netPrice;
-    protected ?float $grossPrice;
-    protected LeadingPrice $leadingPrice;
+    protected ?float $netPrice = null;
+    protected ?float $grossPrice = null;
+    protected ?LeadingPrice $leadingPrice = null;
     /** Pflichtfeld laut API, ohne Vorgabe: ein fehlender Satz ginge sonst als 0 % hinaus. */
     protected float $taxRate;
 
@@ -35,14 +35,14 @@ class Price extends NamedEntity {
     }
 
     public function getNetPrice(): ?Money {
-        return $this->toMoney($this->netPrice);
+        return $this->unitPrice($this->exactUnitPrice($this->netPrice));
     }
 
     public function getGrossPrice(): ?Money {
-        return $this->toMoney($this->grossPrice);
+        return $this->unitPrice($this->exactUnitPrice($this->grossPrice));
     }
 
-    public function getLeadingPrice(): LeadingPrice {
+    public function getLeadingPrice(): ?LeadingPrice {
         return $this->leadingPrice;
     }
 
@@ -67,12 +67,21 @@ class Price extends NamedEntity {
     }
 
     public function isValid(): bool {
-        if (!isset($this->taxRate, $this->leadingPrice)) {
+        if (!isset($this->taxRate) || $this->getEnumValue('leadingPrice') === null) {
             return false;
         }
-        if ($this->leadingPrice === LeadingPrice::GROSS) {
-            return isset($this->grossPrice);
-        }
-        return isset($this->netPrice);
+
+        return match ($this->leadingPrice) {
+            LeadingPrice::GROSS => $this->grossPrice !== null,
+            LeadingPrice::NET => $this->netPrice !== null,
+            null => $this->netPrice !== null || $this->grossPrice !== null,
+        };
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function requiredEnums(): array {
+        return ['leadingPrice'];
     }
 }

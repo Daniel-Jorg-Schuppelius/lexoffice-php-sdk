@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Countries;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use CommonToolkit\Enums\CountryCode;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Enums\TaxClassification;
 use Psr\Log\LoggerInterface;
 
 class Country extends NamedEntity {
-    protected ?CountryCode $countryCode;
-    protected ?string $countryNameEN;
-    protected ?string $countryNameDE;
-    protected ?TaxClassification $taxClassification;
+    protected ?CountryCode $countryCode = null;
+    protected ?string $countryNameEN = null;
+    protected ?string $countryNameDE = null;
+    protected ?TaxClassification $taxClassification = null;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -98,7 +98,7 @@ class DunningsEndpointOfflineTest extends OfflineEndpointTest {
 
     public function test_pursue_dunning(): void {
         $voucherId = new VoucherID('previous-invoice-id-12345');
-        $result = $this->endpoint->pursue($voucherId, false);
+        $result = $this->endpoint->pursue($voucherId, false, new Dunning(self::documentPayload()));
 
         $this->assertInstanceOf(DunningResource::class, $result);
         $this->assertRequestMade('POST', 'dunnings*precedingSalesVoucherId*');

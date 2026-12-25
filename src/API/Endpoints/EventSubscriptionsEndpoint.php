@@ -15,6 +15,7 @@ namespace Lexoffice\API\Endpoints;
 use APIToolkit\Contracts\Abstracts\API\EndpointAbstract;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
 use APIToolkit\Entities\ID;
+use APIToolkit\Exceptions\NotAllowedException;
 use InvalidArgumentException;
 use Lexoffice\Contracts\Interfaces\API\{ClassicEndpointInterface, ListableEndpointInterface};
 use Lexoffice\Entities\EventSubscriptions\{EventSubscription, EventSubscriptionResource, EventSubscriptions};
@@ -43,29 +44,24 @@ class EventSubscriptionsEndpoint extends EndpointAbstract implements ClassicEndp
         self::logDebug('Fetching event subscription', ['id' => $id->toString()]);
 
         return self::logDebugWithTimer(
-            fn () => EventSubscription::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}")),
+            fn () => EventSubscription::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()))),
             "Event subscription fetched (ID: {$id->toString()})"
         );
     }
 
+    /**
+     * Lexware bietet für Abonnements kein PUT an: zum Ändern das alte löschen und
+     * ein neues anlegen.
+     */
     public function update(ID $id, NamedEntityInterface $data): EventSubscriptionResource {
-        self::logDebug('Updating event subscription', ['id' => $id->toString()]);
-
-        return self::logInfoWithTimer(function () use ($id, $data) {
-            $response = $this->client->put("{$this->getEndpointUrl()}/{$id->toString()}", [
-                'json' => $data->toArray(),
-            ]);
-            $body = $this->handleResponse($response, 200);
-
-            return EventSubscriptionResource::fromJson($body);
-        }, "Event subscription updated (ID: {$id->toString()})");
+        self::logErrorAndThrow(NotAllowedException::class, 'Updating event subscriptions is not allowed, delete and create them instead', [], null, 405);
     }
 
     public function delete(ID $id): bool {
         self::logDebug('Deleting event subscription', ['id' => $id->toString()]);
 
         return self::logInfoWithTimer(function () use ($id) {
-            $response = $this->client->delete("{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = $this->client->delete("{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()));
             $this->handleResponse($response, 204);
 
             return true;

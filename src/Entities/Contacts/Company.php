@@ -12,14 +12,14 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Contacts;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Company extends NamedEntity {
-    protected ?bool $allowTaxFreeInvoices;
+    protected ?bool $allowTaxFreeInvoices = null;
     protected string $name;
-    protected ?string $taxNumber;
-    protected ?string $vatRegistrationId;
+    protected ?string $taxNumber = null;
+    protected ?string $vatRegistrationId = null;
     protected ContactPersons $contactPersons;
 
     /**

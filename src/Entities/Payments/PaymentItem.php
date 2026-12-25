@@ -12,11 +12,11 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Payments;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\Enums\CurrencyCode;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Enums\PaymentItemType;
 use Psr\Log\LoggerInterface;
 
@@ -24,7 +24,7 @@ class PaymentItem extends NamedEntity {
     use MoneyAccessorTrait;
 
     /** Unbekannte (neue) Arten werden null, statt die Zahlung scheitern zu lassen. */
-    protected ?PaymentItemType $paymentItemType;
+    protected ?PaymentItemType $paymentItemType = null;
     protected DateTime $postingDate;
     protected float $amount;
     protected CurrencyCode $currency;

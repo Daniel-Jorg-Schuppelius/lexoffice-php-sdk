@@ -12,15 +12,16 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Enums\ShippingType;
 use Psr\Log\LoggerInterface;
 
 class ShippingConditions extends NamedEntity {
-    protected DateTime $shippingDate;
-    protected ?DateTime $shippingEndDate;
-    protected ShippingType $shippingType;
+    /** Entfällt laut API beim Versandtyp `none`. */
+    protected ?DateTime $shippingDate = null;
+    protected ?DateTime $shippingEndDate = null;
+    protected ?ShippingType $shippingType = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -30,17 +31,17 @@ class ShippingConditions extends NamedEntity {
     }
 
     public function isValid(): bool {
-        if (isset($this->shippingType) && ($this->shippingType === ShippingType::DELIVERYPERIOD || $this->shippingType === ShippingType::SERVICEPERIOD)) {
+        if ($this->shippingType === ShippingType::DELIVERYPERIOD || $this->shippingType === ShippingType::SERVICEPERIOD) {
             return isset($this->shippingDate)
                 && isset($this->shippingEndDate);
-        } elseif (isset($this->shippingType) && ($this->shippingType === ShippingType::DELIVERY || $this->shippingType === ShippingType::SERVICE)) {
+        } elseif ($this->shippingType === ShippingType::DELIVERY || $this->shippingType === ShippingType::SERVICE) {
             return isset($this->shippingDate);
         }
 
-        return isset($this->shippingType);
+        return $this->getEnumValue('shippingType') !== null;
     }
 
-    public function getShippingDate(): DateTime {
+    public function getShippingDate(): ?DateTime {
         return $this->shippingDate;
     }
 
@@ -48,7 +49,7 @@ class ShippingConditions extends NamedEntity {
         return $this->shippingEndDate;
     }
 
-    public function getShippingType(): ShippingType {
+    public function getShippingType(): ?ShippingType {
         return $this->shippingType;
     }
 
@@ -62,5 +63,12 @@ class ShippingConditions extends NamedEntity {
 
     public function setShippingType(ShippingType $shippingType): void {
         $this->shippingType = $shippingType;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function requiredEnums(): array {
+        return ['shippingType'];
     }
 }

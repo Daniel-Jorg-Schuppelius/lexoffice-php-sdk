@@ -13,12 +13,14 @@ declare(strict_types=1);
 namespace Tests\API;
 
 use APIToolkit\Contracts\Interfaces\NamedEntityInterface;
+use InvalidArgumentException;
 use Lexoffice\API\Endpoints\ArticlesEndpoint;
-use Lexoffice\API\Endpoints\Documents\{CreditNotesEndpoint, DeliveryNotesEndpoint, InvoicesEndpoint, OrderConfirmationsEndpoint, QuotationsEndpoint};
+use Lexoffice\API\Endpoints\Documents\{CreditNotesEndpoint, DeliveryNotesEndpoint, DunningsEndpoint, InvoicesEndpoint, OrderConfirmationsEndpoint, QuotationsEndpoint};
 use Lexoffice\Contracts\Abstracts\API\DocumentEndpointAbstract;
 use Lexoffice\Entities\Articles\Article;
 use Lexoffice\Entities\Documents\CreditNotes\CreditNote;
 use Lexoffice\Entities\Documents\DeliveryNotes\DeliveryNote;
+use Lexoffice\Entities\Documents\Dunnings\Dunning;
 use Lexoffice\Entities\Documents\Invoices\Invoice;
 use Lexoffice\Entities\Documents\OrderConfirmations\OrderConfirmation;
 use Lexoffice\Entities\Documents\Quotations\Quotation;
@@ -156,6 +158,7 @@ class DocumentCreateTransportTest extends TransportTestCase {
             'Gutschrift' => [CreditNotesEndpoint::class, CreditNote::class, 'credit-notes', false],
             'Auftragsbestätigung' => [OrderConfirmationsEndpoint::class, OrderConfirmation::class, 'order-confirmations', true],
             'Lieferschein' => [DeliveryNotesEndpoint::class, DeliveryNote::class, 'delivery-notes', true],
+            'Mahnung' => [DunningsEndpoint::class, Dunning::class, 'dunnings', true],
         ];
     }
 
@@ -192,6 +195,40 @@ class DocumentCreateTransportTest extends TransportTestCase {
             (string) $this->lastRequest()->getUri()
         );
         $this->assertEquals($invoice->toArray(), $this->lastJsonBody());
+    }
+
+    /**
+     * lexoffice-10: `$finalize` gilt für jede Belegart.
+     *
+     * @param class-string<DocumentEndpointAbstract> $endpointClass
+     * @param class-string<NamedEntityInterface> $entityClass
+     */
+    #[DataProvider('pursuableDocuments')]
+    public function test_pursue_passes_finalize_on(string $endpointClass, string $entityClass, string $path, bool $withShipping): void {
+        $this->respondCreated();
+
+        (new $endpointClass($this->client()))->pursue(new VoucherID(self::QUOTATION_ID), true, $entityClass::fromArray(self::payload($withShipping)));
+
+        $this->assertSame(
+            "https://api.lexware.io/v1/{$path}?precedingSalesVoucherId=" . self::QUOTATION_ID . '&finalize=true',
+            (string) $this->lastRequest()->getUri()
+        );
+    }
+
+    /**
+     * lexoffice-10: ohne Beleg ging `{}` hinaus, das Lexware ablehnt.
+     *
+     * @param class-string<DocumentEndpointAbstract> $endpointClass
+     * @param class-string<NamedEntityInterface> $entityClass
+     */
+    #[DataProvider('pursuableDocuments')]
+    public function test_pursue_without_document_sends_nothing(string $endpointClass, string $entityClass, string $path): void {
+        try {
+            (new $endpointClass($this->client()))->pursue(new VoucherID(self::QUOTATION_ID), true);
+            $this->fail("{$path}: Aufruf ohne Beleg wurde angenommen");
+        } catch (InvalidArgumentException) {
+            $this->assertSame(0, $this->requestCount());
+        }
     }
 
     /**

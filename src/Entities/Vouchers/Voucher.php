@@ -23,23 +23,23 @@ use Lexoffice\Enums\{TaxType, VoucherType};
 class Voucher extends BaseVoucher implements OrganizationIdentifiableNamedEntityInterface {
     use MoneyAccessorTrait;
 
-    protected ?OrganizationID $organizationId;
-    protected VoucherType $type;
-    protected ?DateTime $shippingDate;
-    protected ?float $totalGrossAmount;
-    protected ?float $totalTaxAmount;
-    protected TaxType $taxType;
-    protected ?bool $useCollectiveContact;
-    protected ?string $remark;
-    protected ?VoucherItems $voucherItems;
-    protected ?FileIDs $files;
-    protected ?int $version;
+    protected ?OrganizationID $organizationId = null;
+    protected ?VoucherType $type = null;
+    protected ?DateTime $shippingDate = null;
+    protected ?float $totalGrossAmount = null;
+    protected ?float $totalTaxAmount = null;
+    protected ?TaxType $taxType = null;
+    protected ?bool $useCollectiveContact = null;
+    protected ?string $remark = null;
+    protected ?VoucherItems $voucherItems = null;
+    protected ?FileIDs $files = null;
+    protected ?int $version = null;
 
     public function getOrganizationID(): ?OrganizationID {
         return $this->organizationId ?? null;
     }
 
-    public function getType(): VoucherType {
+    public function getType(): ?VoucherType {
         return $this->type;
     }
 
@@ -55,7 +55,7 @@ class Voucher extends BaseVoucher implements OrganizationIdentifiableNamedEntity
         return $this->toMoney($this->totalTaxAmount);
     }
 
-    public function getTaxType(): TaxType {
+    public function getTaxType(): ?TaxType {
         return $this->taxType;
     }
 
@@ -113,5 +113,12 @@ class Voucher extends BaseVoucher implements OrganizationIdentifiableNamedEntity
 
     public function setFiles(FileIDs $files): void {
         $this->files = $files;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function requiredEnums(): array {
+        return ['type', 'taxType'];
     }
 }

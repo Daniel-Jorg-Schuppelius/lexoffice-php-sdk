@@ -12,11 +12,11 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Payments;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Traits\MoneyAccessorTrait;
 use CommonToolkit\Enums\CurrencyCode;
 use CommonToolkit\ValueObjects\Money;
 use DateTime;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Enums\{PaymentStatus, VoucherStatus, VoucherType};
 use Psr\Log\LoggerInterface;
 
@@ -25,11 +25,11 @@ class Payment extends NamedEntity {
 
     protected float $openAmount;
     protected CurrencyCode $currency;
-    protected PaymentStatus $paymentStatus;
-    protected VoucherType $voucherType;
-    protected VoucherStatus $voucherStatus;
+    protected ?PaymentStatus $paymentStatus = null;
+    protected ?VoucherType $voucherType = null;
+    protected ?VoucherStatus $voucherStatus = null;
     /** Laut API nur bei bezahlten Belegen gesetzt. */
-    protected ?DateTime $paidDate;
+    protected ?DateTime $paidDate = null;
     protected PaymentItems $paymentItems;
 
     /**
@@ -47,15 +47,15 @@ class Payment extends NamedEntity {
         return $this->currency;
     }
 
-    public function getPaymentStatus(): PaymentStatus {
+    public function getPaymentStatus(): ?PaymentStatus {
         return $this->paymentStatus;
     }
 
-    public function getVoucherType(): VoucherType {
+    public function getVoucherType(): ?VoucherType {
         return $this->voucherType;
     }
 
-    public function getVoucherStatus(): VoucherStatus {
+    public function getVoucherStatus(): ?VoucherStatus {
         return $this->voucherStatus;
     }
 
@@ -65,5 +65,12 @@ class Payment extends NamedEntity {
 
     public function getPaymentItems(): PaymentItems {
         return $this->paymentItems;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function requiredEnums(): array {
+        return ['paymentStatus', 'voucherType', 'voucherStatus'];
     }
 }

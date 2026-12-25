@@ -20,7 +20,7 @@ use Psr\Log\LoggerInterface;
 class Quotation extends NamedDocument {
     protected DateTime $expirationDate;
     protected QuotationLineItems $lineItems;
-    protected PaymentConditions $paymentConditions;
+    protected ?PaymentConditions $paymentConditions = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -45,7 +45,7 @@ class Quotation extends NamedDocument {
         return $this->lineItems;
     }
 
-    public function getPaymentConditions(): PaymentConditions {
+    public function getPaymentConditions(): ?PaymentConditions {
         return $this->paymentConditions;
     }
 

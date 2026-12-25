@@ -12,24 +12,24 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Documents\RecurringTemplates;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use DateTime;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Enums\{ExecutionInterval, ExecutionStatus, ShippingType};
 use Psr\Log\LoggerInterface;
 
 class RecurringTemplateSettings extends NamedEntity {
     protected RecurringTemplateSettingsID $id;
-    protected ?DateTime $startDate;
-    protected ?DateTime $nextExecutionDate;
-    protected ?DateTime $lastExecutionDate;
-    protected ?DateTime $endDate;
+    protected ?DateTime $startDate = null;
+    protected ?DateTime $nextExecutionDate = null;
+    protected ?DateTime $lastExecutionDate = null;
+    protected ?DateTime $endDate = null;
     protected bool $finalize;
-    protected ShippingType $shippingType;
-    protected ?bool $retroactiveInvoice;
-    protected ExecutionInterval $executionInterval;
+    protected ?ShippingType $shippingType = null;
+    protected ?bool $retroactiveInvoice = null;
+    protected ?ExecutionInterval $executionInterval = null;
     protected bool $lastExecutionFailed;
-    protected ?string $lastExecutionErrorMessage;
-    protected ExecutionStatus $executionStatus;
+    protected ?string $lastExecutionErrorMessage = null;
+    protected ?ExecutionStatus $executionStatus = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -68,11 +68,11 @@ class RecurringTemplateSettings extends NamedEntity {
         $this->finalize = $finalize;
     }
 
-    public function getShippingType(): ShippingType {
+    public function getShippingType(): ?ShippingType {
         return $this->shippingType;
     }
 
-    public function getExecutionInterval(): ExecutionInterval {
+    public function getExecutionInterval(): ?ExecutionInterval {
         return $this->executionInterval;
     }
 
@@ -80,7 +80,7 @@ class RecurringTemplateSettings extends NamedEntity {
         return $this->lastExecutionErrorMessage;
     }
 
-    public function getExecutionStatus(): ExecutionStatus {
+    public function getExecutionStatus(): ?ExecutionStatus {
         return $this->executionStatus;
     }
 
@@ -114,5 +114,12 @@ class RecurringTemplateSettings extends NamedEntity {
 
     public function toArray(): array {
         return $this->getArray(false, true, 'Y-m-d');
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function requiredEnums(): array {
+        return ['shippingType', 'executionInterval', 'executionStatus'];
     }
 }

@@ -14,6 +14,7 @@ namespace Lexoffice\Entities\Contacts;
 
 use APIToolkit\Contracts\Abstracts\NamedValues;
 use APIToolkit\Entities\Common\Address;
+use Lexoffice\Entities\Address as LexwareAddress;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -26,5 +27,19 @@ class AddressList extends NamedValues {
     public function __construct($data = null, ?LoggerInterface $logger = null) {
         $this->valueClassName = Address::class;
         parent::__construct($data, $logger);
+    }
+
+    /**
+     * Gelieferte Anschriften werden zu {@see LexwareAddress}; angenommen wird
+     * weiterhin jede Anschrift des api-toolkit.
+     *
+     * @return array<int, Address>
+     */
+    protected function validateData(mixed $data): array {
+        if (is_array($data)) {
+            $data = array_map(static fn (mixed $item): mixed => is_array($item) ? new LexwareAddress($item, self::$logger) : $item, $data);
+        }
+
+        return parent::validateData($data);
     }
 }

@@ -29,7 +29,7 @@ class RecurringTemplatesEndpoint extends PagedEndpointAbstract implements Search
         self::logDebug('Fetching recurring template', ['id' => $id->toString()]);
 
         return self::logDebugWithTimer(
-            fn () => RecurringTemplate::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}")),
+            fn () => RecurringTemplate::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()))),
             "Recurring template fetched (ID: {$id->toString()})"
         );
     }
