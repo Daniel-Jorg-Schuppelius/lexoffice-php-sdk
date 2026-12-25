@@ -14,9 +14,12 @@ namespace Lexoffice\Entities\Contacts;
 
 use APIToolkit\Entities\Common\Person as CommonPerson;
 use Exception;
+use Lexoffice\Contracts\Traits\LexwareEntityTrait;
 use Psr\Log\LoggerInterface;
 
 class Person extends CommonPerson {
+    use LexwareEntityTrait;
+
     /**
      * @param array<string, mixed>|object|null $data
      */

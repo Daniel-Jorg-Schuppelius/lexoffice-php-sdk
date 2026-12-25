@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Tests\Entities\Documents;
 
 use CommonToolkit\Enums\CurrencyCode;
+use Lexoffice\Entities\Articles\Price;
 use Lexoffice\Entities\Documents\UnitPrice;
 use PHPUnit\Framework\TestCase;
 
@@ -74,6 +75,35 @@ class UnitPriceTest extends TestCase {
         $this->assertNull($price->getGrossAmount());
         $this->assertSame([], $price->toArray());
         $this->assertSame(CurrencyCode::Euro, $price->getCurrency());
+    }
+
+    /**
+     * lexoffice-04: Lexware führt Einzelpreise mit bis zu vier Nachkommastellen.
+     * Vorher wurden aus 10 000 Stück zu 0,0125 € 100,00 € statt 125,00 €.
+     */
+    public function test_unit_price_keeps_four_decimals(): void {
+        $price = new UnitPrice(['currency' => 'EUR', 'netAmount' => 0.0125, 'grossAmount' => 15.946, 'taxRatePercentage' => 19.0]);
+
+        $this->assertSame('0.0125', $price->getNetAmount()?->getAmount());
+        $this->assertSame('125.0000', $price->getNetAmount()->times(10000)->getAmount());
+        $this->assertSame('15.9460', $price->getGrossAmount()?->getAmount());
+        $this->assertSame('0.0049', (new UnitPrice(['netAmount' => 0.0049]))->getNetAmount()?->getAmount());
+        $this->assertSame('-1.2345', (new UnitPrice(['netAmount' => -1.2345]))->getNetAmount()?->getAmount());
+    }
+
+    /** Die Ableitung rechnet ebenso genau; glatte Beträge bleiben zweistellig. */
+    public function test_derived_unit_price_keeps_four_decimals(): void {
+        $this->assertSame('0.0149', (new UnitPrice(['netAmount' => 0.0125, 'taxRatePercentage' => 19.0]))->getGrossAmount()?->getAmount());
+        $this->assertSame('13.4034', (new UnitPrice(['grossAmount' => 15.95, 'taxRatePercentage' => 19.0]))->getNetAmount()?->getAmount());
+        $this->assertSame('10.00', (new UnitPrice(['grossAmount' => 11.90, 'taxRatePercentage' => 19.0]))->getNetAmount()?->getAmount());
+    }
+
+    public function test_article_price_keeps_four_decimals(): void {
+        $price = new Price(['netPrice' => 0.0049, 'grossPrice' => 61.90, 'leadingPrice' => 'NET', 'taxRate' => 19]);
+
+        $this->assertSame('0.0049', $price->getNetPrice()?->getAmount());
+        $this->assertSame('61.90', $price->getGrossPrice()?->getAmount());
+        $this->assertSame(0.0049, $price->toArray()['netPrice']);
     }
 
     /**

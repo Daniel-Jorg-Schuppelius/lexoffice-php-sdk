@@ -1,6 +1,6 @@
 # Lexoffice PHP SDK
 
-[![PHP Version](https://img.shields.io/badge/php-8.2%20|%208.3%20|%208.4-blue)](https://php.net)
+[![PHP Version](https://img.shields.io/badge/php-8.2%20|%208.3%20|%208.4%20|%208.5%20|%208.6-blue)](https://php.net)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Packagist](https://img.shields.io/packagist/v/daniel-jorg-schuppelius/lexoffice-php-sdk)](https://packagist.org/packages/daniel-jorg-schuppelius/lexoffice-php-sdk)
 
@@ -24,7 +24,7 @@ Inspiriert vom Projekt [eike-grundke/lexoffice-php-sdk](https://github.com/helsi
 
 ## 📋 Voraussetzungen
 
-- PHP 8.2, 8.3 oder 8.4
+- PHP 8.2 bis 8.6
 - Lexoffice Account mit API-Zugang
 - Composer
 
@@ -324,6 +324,17 @@ $callback->getResourceId();      // ID der gemeldeten Ressource
 Der Callback meldet nur, dass sich etwas geändert hat. Den Stand liefert erst
 das Nachladen der Ressource über die API.
 
+Die Signatur belegt nur, dass der Callback von Lexware kommt; der Schlüssel ist
+für alle Organisationen derselbe. Zusätzlich prüfen:
+
+- **Organisation:** `getOrganizationID()` mit der Organisation der eigenen
+  Verbindung vergleichen (`ProfileEndpoint::get()`). Sonst kann ein fremder
+  Lexware-Kunde seine Ereignisse an Ihre Adresse schicken lassen.
+- **Wiederholung:** Einen Callback nur einmal verarbeiten, etwa über einen Hash
+  des rohen Bodys (`eventDate` ist enthalten).
+- **IDs:** `$callback->isValid()` meldet eine `resourceId`, die keine UUID ist.
+- **Schlüssel:** `$publicKey` nur aus der Konfiguration übergeben.
+
 ## 🧪 Tests
 
 ### Test-Konfiguration
@@ -361,7 +372,7 @@ vendor/bin/phpunit tests/API/ApiReferenceCoverageTest.php
 ## 📖 Abhängigkeiten
 
 - [php-api-toolkit](https://github.com/daniel-jorg-schuppelius/php-api-toolkit) (^2.13) - Basis-Klassen für Clients, Endpoints und Entities
-- [php-common-toolkit](https://github.com/daniel-jorg-schuppelius/php-common-toolkit) (^1.34 || ^2.0) - Geldbeträge, Dateien, UUID-Prüfung
+- [php-common-toolkit](https://github.com/daniel-jorg-schuppelius/php-common-toolkit) (^2.14) - Geldbeträge, Dateien, UUID-Prüfung
 - [GuzzleHttp](https://github.com/guzzle/guzzle) - HTTP Client
 - [PSR-3 Logger](https://www.php-fig.org/psr/psr-3/) - Logging-Interface
 

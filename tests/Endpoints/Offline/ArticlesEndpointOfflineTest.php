@@ -95,7 +95,7 @@ class ArticlesEndpointOfflineTest extends OfflineEndpointTest {
 
         $this->assertInstanceOf(Article::class, $result);
         $this->assertEquals('Test Article', $result->getTitle());
-        $this->assertEquals('PRODUCT', $result->getType()->value);
+        $this->assertEquals('PRODUCT', $result->getType()?->value);
         $this->assertRequestMade('GET', 'articles/eb46d328-e1dc-11ee-8444-2fadfc15a567');
     }
 

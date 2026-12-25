@@ -32,7 +32,7 @@ class DownPaymentInvoicesEndpoint extends EndpointAbstract {
         self::logDebug('Fetching down payment invoice', ['id' => $id->toString()]);
 
         return self::logDebugWithTimer(
-            fn () => DownPaymentInvoice::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}")),
+            fn () => DownPaymentInvoice::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()))),
             "Down payment invoice fetched (ID: {$id->toString()})"
         );
     }
@@ -41,6 +41,6 @@ class DownPaymentInvoicesEndpoint extends EndpointAbstract {
      * Belegdatei über `GET /down-payment-invoices/{id}/file`.
      */
     public function downloadContent(ID $id, string $accept = '*/*'): FileContent {
-        return $this->fetchFileContent("{$this->getEndpointUrl()}/{$id->toString()}/file", $accept);
+        return $this->fetchFileContent("{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()) . '/file', $accept);
     }
 }

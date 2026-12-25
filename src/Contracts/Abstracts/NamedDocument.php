@@ -12,7 +12,6 @@ declare(strict_types=1);
 
 namespace Lexoffice\Contracts\Abstracts;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\{ArchivableNamedEntityInterface, IdentifiableNamedEntityInterface, VersionableNamedEntityInterface};
 use APIToolkit\Entities\{ID, Version};
 use DateTime;
@@ -23,28 +22,28 @@ use Lexoffice\Enums\{ElectronicDocumentProfile, Language, VoucherStatus};
 use Psr\Log\LoggerInterface;
 
 abstract class NamedDocument extends NamedEntity implements ArchivableNamedEntityInterface, ExtendedTimestampableNamedEntityInterface, IdentifiableNamedEntityInterface, OrganizationIdentifiableNamedEntityInterface, VersionableNamedEntityInterface {
-    protected ?ID $id;
-    protected ?OrganizationID $organizationId;
-    protected ?DateTime $createdDate;
-    protected ?DateTime $updatedDate;
-    protected ?Version $version;
-    protected ?Language $language;
-    protected ?bool $archived;
-    protected ?VoucherStatus $voucherStatus;
-    protected ?string $voucherNumber;
+    protected ?ID $id = null;
+    protected ?OrganizationID $organizationId = null;
+    protected ?DateTime $createdDate = null;
+    protected ?DateTime $updatedDate = null;
+    protected ?Version $version = null;
+    protected ?Language $language = null;
+    protected ?bool $archived = null;
+    protected ?VoucherStatus $voucherStatus = null;
+    protected ?string $voucherNumber = null;
     protected DateTime $voucherDate;
     protected Address $address;
     /** Nur lesbar; ein unbekannter Wert wird null statt den Beleg scheitern zu lassen. */
-    protected ?ElectronicDocumentProfile $electronicDocumentProfile;
-    protected ?TotalPrice $totalPrice;
-    protected ?TaxAmounts $taxAmounts;
+    protected ?ElectronicDocumentProfile $electronicDocumentProfile = null;
+    protected ?TotalPrice $totalPrice = null;
+    protected ?TaxAmounts $taxAmounts = null;
     protected TaxConditions $taxConditions;
-    protected ?RelatedVouchers $relatedVouchers;
-    protected ?PrintLayoutID $printLayoutId;
-    protected ?string $title;
-    protected ?string $introduction;
-    protected ?string $remark;
-    protected ?DocumentFile $files;
+    protected ?RelatedVouchers $relatedVouchers = null;
+    protected ?PrintLayoutID $printLayoutId = null;
+    protected ?string $title = null;
+    protected ?string $introduction = null;
+    protected ?string $remark = null;
+    protected ?DocumentFile $files = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -135,5 +134,41 @@ abstract class NamedDocument extends NamedEntity implements ArchivableNamedEntit
 
     public function getFiles(): ?DocumentFile {
         return $this->files ?? null;
+    }
+
+    public function setLanguage(Language $language): void {
+        $this->language = $language;
+    }
+
+    public function setVoucherDate(DateTime $voucherDate): void {
+        $this->voucherDate = $voucherDate;
+    }
+
+    public function setAddress(Address $address): void {
+        $this->address = $address;
+    }
+
+    public function setTotalPrice(TotalPrice $totalPrice): void {
+        $this->totalPrice = $totalPrice;
+    }
+
+    public function setTaxConditions(TaxConditions $taxConditions): void {
+        $this->taxConditions = $taxConditions;
+    }
+
+    public function setPrintLayoutId(PrintLayoutID $printLayoutId): void {
+        $this->printLayoutId = $printLayoutId;
+    }
+
+    public function setTitle(string $title): void {
+        $this->title = $title;
+    }
+
+    public function setIntroduction(string $introduction): void {
+        $this->introduction = $introduction;
+    }
+
+    public function setRemark(string $remark): void {
+        $this->remark = $remark;
     }
 }

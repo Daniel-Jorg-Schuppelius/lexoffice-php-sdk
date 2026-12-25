@@ -202,6 +202,77 @@ Beispiel-Payload verifiziert unverändert (`openssl dgst -sha512 -verify`).
 Geprüft wird deshalb der rohe Body. Ein neu kodierter Body (`json_encode`)
 kann abweichen (Escaping, Reihenfolge) und fällt durch.
 
+### Korrekturen aus dem Paket-Vollscan
+
+**Datum:** 2026-12-25
+
+**Lesen**
+
+- **Nicht gelieferte Felder.** Getter warfen `Error: must not be accessed before
+  initialization`, wenn die Antwort ein optionales Feld nicht enthielt. Jetzt
+  liefern sie `null`. Einige Rückgabetypen sind dafür nullbar geworden, wo die
+  Beispiele der Referenz das Feld weglassen (z. B.
+  `Quotation::getPaymentConditions()`, `RecurringTemplate::getExtendedLineItems()`,
+  `PaymentConditions::getPaymentDiscountConditions()`).
+  Pflichtfelder eines Belegs (`getVoucherDate()`, `getTaxConditions()` …) bleiben
+  nicht nullbar und werfen weiter, wenn sie fehlen, so in den Listeneinträgen der
+  Serienvorlagen; das Datum dort vorher mit `toArray()` prüfen.
+- **`new X()` belegt nichts vor.** Bisher setzte der Konstruktor ohne Daten jedes
+  Feld, Enums auf ihren ersten Fall und Datumsfelder auf „jetzt“. Leer angelegt
+  werden nur noch Pflicht-Unterobjekte und -Listen.
+- **Unbekannte Enum-Werte.** Alle Enum-Felder der Antwort lesen sich als `null`,
+  wenn das SDK den Wert nicht kennt; `getEnumValue('voucherType')` liefert den
+  Text, `toArray()` behält ihn. Pflichtfelder prüft weiter `isValid()`. Ausnahme
+  ist die Währung: ein unbekannter Wert wirft, sonst würde daraus Euro. Laut
+  Referenz ist sie immer `EUR`.
+- **Steuergebiete.** `ES_CN` (Kanaren) und `GR_69` (Athos) stehen in der
+  Länderliste der Referenz, sind aber keine ISO-Codes. `getCountryCode()` liefert
+  das Land, `getCountryRegionCode()` und `toArray()` den gelieferten Code.
+- **Einzelpreise.** `UnitPrice` und `Articles\Price` lesen vier Nachkommastellen
+  („up to 4 decimals“); glatte Beträge bleiben zweistellig.
+- **Interne Felder.** Antwortschlüssel wie `valueClassName` oder `logger`
+  erreichen die Eigenschaften der Basisklasse nicht mehr.
+
+**Anfragen**
+
+- **IDs** gehen als ein kodiertes Pfadsegment hinaus, `precedingSalesVoucherId`
+  über `createUrl()`. Leere IDs, `.` und `..` werfen `InvalidArgumentException`.
+- **Suchtexte.** Kontakte, Belege und Belegliste kodieren `&`, `<` und `>` als
+  HTML-Entität. Beleg: <https://developers.lexware.io/docs/>, Abschnitt „Search
+  String Encoding“: „The HTML special characters &, <, and > need to be sent to
+  Lexware in their html encoded form“, Beispiel
+  `name=johnson%20%26amp%3B%20partner`. Schon kodierte Werte bleiben, für andere
+  Endpunkte gilt die Regel laut Referenz nicht.
+- **`pursue()`** verlangt den Beleg; ohne `$data` wirft es, statt wie seit 2.0.0
+  beschrieben einen leeren Body zu senden. Die Postman-Sammlung sendet immer den
+  vollständigen Beleg. `finalize` geht jetzt bei allen fünf Belegarten mit.
+- **Event-Abos** lassen sich nicht ändern: weder Referenz noch Postman-Sammlung
+  kennen ein PUT. `update()` wirft `NotAllowedException`; löschen und neu anlegen.
+- **`POST /delivery-notes/{id}/sendmail`** steht nur in der Postman-Sammlung.
+  `sendMail()` bleibt, ob Lexware den Pfad noch anbietet, ist nicht geprüft. Die
+  Gegenrichtung des Abgleichs prüft `tests/API/EndpointRequestCoverageTest.php`.
+
+**Seiten**
+
+- `searchAll()` folgt `last` und `totalPages` statt der Zahl der Einträge. Der
+  Rückgabewert des Generators (`getReturn()`) ist `false`, wenn `$maxPages` vor
+  der letzten Seite erreicht war. Eine leere Seite vor dem angekündigten Ende
+  wirft `RuntimeException`.
+- `VoucherListEndpoint::get()` liest alle Seiten statt nur der ersten und wirft
+  `RuntimeException`, wenn das nicht gelingt.
+
+**Dateien**
+
+- `FilesEndpoint::download()` überschreibt nichts mehr: bei vergebenem Namen
+  entsteht `Name (1).pdf`; `overwrite: true` ersetzt wie bisher. Der Name
+  kommt aus `FileContent::getStorageFileName()` (keine Punktdatei, nur
+  pdf/jpg/jpeg/png/xml, sonst `.bin`). `get()` nutzt je Aufruf ein eigenes
+  Temp-Verzeichnis, das der Aufrufer wegräumt.
+- `Content-Disposition`: `filename*` (RFC 5987) wird dekodiert und geht vor
+  `filename`.
+- Uploads prüfen vor der Anfrage Typ (Endung oder Inhalt) und Größe. Die Referenz
+  sagt „5 MB“ ohne Einheit; das SDK lässt 5 × 1024 × 1024 Bytes zu.
+
 ## Nicht in der API
 
 **Stand:** 2026-12-19

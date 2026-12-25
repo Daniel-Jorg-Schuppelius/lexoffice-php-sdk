@@ -43,7 +43,7 @@ class ArticlesEndpoint extends PagedEndpointAbstract implements ClassicEndpointI
         self::logDebug('Fetching article', ['id' => $id->toString()]);
 
         return self::logDebugWithTimer(
-            fn () => Article::fromJson(parent::getContents([], [], "{$this->endpoint}/{$id->toString()}")),
+            fn () => Article::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()))),
             "Article fetched (ID: {$id->toString()})"
         );
     }
@@ -52,7 +52,7 @@ class ArticlesEndpoint extends PagedEndpointAbstract implements ClassicEndpointI
         self::logDebug('Updating article', ['id' => $id->toString()]);
 
         return self::logInfoWithTimer(function () use ($id, $data) {
-            $response = $this->client->put("{$this->getEndpointUrl()}/{$id->toString()}", [
+            $response = $this->client->put("{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()), [
                 'json' => $data->toArray(),
             ]);
             $body = $this->handleResponse($response, 200);
@@ -65,7 +65,7 @@ class ArticlesEndpoint extends PagedEndpointAbstract implements ClassicEndpointI
         self::logDebug('Deleting article', ['id' => $id->toString()]);
 
         return self::logInfoWithTimer(function () use ($id) {
-            $response = $this->client->delete("{$this->getEndpointUrl()}/{$id->toString()}");
+            $response = $this->client->delete("{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()));
             $this->handleResponse($response, 204);
 
             return true;

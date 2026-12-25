@@ -12,27 +12,27 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Contacts;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\{ArchivableNamedEntityInterface, IdentifiableNamedEntityInterface, VersionableNamedEntityInterface};
 use APIToolkit\Entities\Version;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Contracts\Interfaces\OrganizationIdentifiableNamedEntityInterface;
 use Lexoffice\Entities\Profile\OrganizationID;
 use Lexoffice\Entities\XRechnung;
 use Psr\Log\LoggerInterface;
 
 class Contact extends NamedEntity implements ArchivableNamedEntityInterface, IdentifiableNamedEntityInterface, OrganizationIdentifiableNamedEntityInterface, VersionableNamedEntityInterface {
-    protected ?ContactID $id;
-    protected ?OrganizationID $organizationId;
+    protected ?ContactID $id = null;
+    protected ?OrganizationID $organizationId = null;
     protected Version $version;
     protected Roles $roles;
-    protected ?Company $company;
-    protected ?Person $person;
-    protected ?Addresses $addresses;
-    protected ?XRechnung $xRechnung;
-    protected ?EmailAddresses $emailAddresses;
-    protected ?PhoneNumbers $phoneNumbers;
-    protected ?string $note;
-    protected ?bool $archived;
+    protected ?Company $company = null;
+    protected ?Person $person = null;
+    protected ?Addresses $addresses = null;
+    protected ?XRechnung $xRechnung = null;
+    protected ?EmailAddresses $emailAddresses = null;
+    protected ?PhoneNumbers $phoneNumbers = null;
+    protected ?string $note = null;
+    protected ?bool $archived = null;
 
     /**
      * @param array<string, mixed>|object|null $data

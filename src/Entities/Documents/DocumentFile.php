@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class DocumentFile extends NamedEntity {

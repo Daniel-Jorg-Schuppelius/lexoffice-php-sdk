@@ -99,7 +99,7 @@ class InvoicesEndpointOfflineTest extends OfflineEndpointTest {
 
     public function test_pursue_invoice(): void {
         $voucherId = new VoucherID('previous-voucher-id-12345');
-        $result = $this->endpoint->pursue($voucherId, false);
+        $result = $this->endpoint->pursue($voucherId, false, new Invoice(self::documentPayload()));
 
         $this->assertInstanceOf(InvoiceResource::class, $result);
         $this->assertRequestMade('POST', 'invoices*precedingSalesVoucherId*');

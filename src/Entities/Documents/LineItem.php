@@ -12,21 +12,22 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\ID;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Enums\ItemType;
 use Psr\Log\LoggerInterface;
 
 class LineItem extends NamedEntity {
-    protected ?ID $id;
-    public ItemType $type;
+    protected ?ID $id = null;
+    /** null auch bei einer Art, die das SDK noch nicht kennt; Text: {@see getEnumValue()}. */
+    public ?ItemType $type = null;
     public string $name;
-    public ?string $description;
-    public ?float $quantity;
-    public ?string $unitName;
-    public ?UnitPrice $unitPrice;
-    protected ?float $lineItemAmount;
-    protected ?int $lineItemTemplateVersion;
+    public ?string $description = null;
+    public ?float $quantity = null;
+    public ?string $unitName = null;
+    public ?UnitPrice $unitPrice = null;
+    protected ?float $lineItemAmount = null;
+    protected ?int $lineItemTemplateVersion = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -36,20 +37,27 @@ class LineItem extends NamedEntity {
     }
 
     public function isValid(): bool {
-        if (isset($this->type) && $this->type == ItemType::TEXT) {
+        if ($this->type === ItemType::TEXT) {
             return isset($this->name);
-        } elseif (isset($this->type) && $this->type == ItemType::CUSTOM) {
+        } elseif ($this->type === ItemType::CUSTOM) {
             return isset($this->name)
                 && isset($this->quantity)
                 && isset($this->unitName)
                 && (isset($this->unitPrice) && $this->unitPrice->isValid());
         }
 
-        return !is_null($this->id)
-            && isset($this->type)
+        return isset($this->id)
+            && $this->getEnumValue('type') !== null
             && isset($this->name)
             && isset($this->quantity)
             && isset($this->unitName)
             && (isset($this->unitPrice) && $this->unitPrice->isValid());
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function requiredEnums(): array {
+        return ['type'];
     }
 }

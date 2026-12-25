@@ -12,20 +12,20 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\EventSubscriptions;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\{IdentifiableNamedEntityInterface, TimestampableNamedEntityInterface};
 use DateTime;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Contracts\Interfaces\OrganizationIdentifiableNamedEntityInterface;
 use Lexoffice\Entities\Profile\OrganizationID;
 use Lexoffice\Enums\EventType;
 use Psr\Log\LoggerInterface;
 
 class EventSubscription extends NamedEntity implements IdentifiableNamedEntityInterface, OrganizationIdentifiableNamedEntityInterface, TimestampableNamedEntityInterface {
-    protected ?SubscriptionID $subscriptionId;
-    protected ?OrganizationID $organizationId;
-    protected ?DateTime $createdDate;
+    protected ?SubscriptionID $subscriptionId = null;
+    protected ?OrganizationID $organizationId = null;
+    protected ?DateTime $createdDate = null;
     /** Unbekannte (neue) Ereignisse werden null, statt die Liste scheitern zu lassen. */
-    protected ?EventType $eventType;
+    protected ?EventType $eventType = null;
     protected string $callbackUrl;
 
     /**
@@ -61,5 +61,12 @@ class EventSubscription extends NamedEntity implements IdentifiableNamedEntityIn
 
     public function setCallbackUrl(string $callbackUrl): void {
         $this->callbackUrl = $callbackUrl;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function requiredEnums(): array {
+        return ['eventType'];
     }
 }

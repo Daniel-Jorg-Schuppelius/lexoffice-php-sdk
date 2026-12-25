@@ -12,10 +12,8 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Documents\Dunnings;
 
-use DateTime;
 use Lexoffice\Contracts\Abstracts\NamedDocument;
-use Lexoffice\Entities\Documents\{Address, ExtendedLineItems, PrintLayoutID, ShippingConditions, TaxConditions};
-use Lexoffice\Enums\Language;
+use Lexoffice\Entities\Documents\{ExtendedLineItems, ShippingConditions};
 use Psr\Log\LoggerInterface;
 
 class Dunning extends NamedDocument {
@@ -46,43 +44,11 @@ class Dunning extends NamedDocument {
         return $this->shippingConditions;
     }
 
-    public function setLanguage(Language $language): void {
-        $this->language = $language;
-    }
-
-    public function setVoucherDate(DateTime $voucherDate): void {
-        $this->voucherDate = $voucherDate;
-    }
-
-    public function setAddress(Address $address): void {
-        $this->address = $address;
-    }
-
     public function setLineItems(ExtendedLineItems $lineItems): void {
         $this->lineItems = $lineItems;
     }
 
-    public function setTaxConditions(TaxConditions $taxConditions): void {
-        $this->taxConditions = $taxConditions;
-    }
-
     public function setShippingConditions(ShippingConditions $shippingConditions): void {
         $this->shippingConditions = $shippingConditions;
-    }
-
-    public function setPrintLayoutID(PrintLayoutID $printLayoutID): void {
-        $this->printLayoutId = $printLayoutID;
-    }
-
-    public function setTitle(string $title): void {
-        $this->title = $title;
-    }
-
-    public function setIntroduction(string $introduction): void {
-        $this->introduction = $introduction;
-    }
-
-    public function setRemark(string $remark): void {
-        $this->remark = $remark;
     }
 }

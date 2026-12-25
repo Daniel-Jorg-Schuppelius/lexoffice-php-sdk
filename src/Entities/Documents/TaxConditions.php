@@ -12,14 +12,14 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Documents;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Enums\{TaxSubType, TaxType};
 use Psr\Log\LoggerInterface;
 
 class TaxConditions extends NamedEntity {
-    protected TaxType $taxType;
-    protected ?TaxSubType $taxSubType;
-    protected ?string $taxTypeNote;
+    protected ?TaxType $taxType = null;
+    protected ?TaxSubType $taxSubType = null;
+    protected ?string $taxTypeNote = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -28,7 +28,7 @@ class TaxConditions extends NamedEntity {
         parent::__construct($data, $logger);
     }
 
-    public function getTaxType(): TaxType {
+    public function getTaxType(): ?TaxType {
         return $this->taxType;
     }
 
@@ -42,5 +42,22 @@ class TaxConditions extends NamedEntity {
 
     public function setTaxType(TaxType $taxType): void {
         $this->taxType = $taxType;
+    }
+
+    /** null ergibt einen gewöhnlichen Beleg ohne Fernverkauf oder elektronische Leistung. */
+    public function setTaxSubType(?TaxSubType $taxSubType): void {
+        $this->taxSubType = $taxSubType;
+        $this->forgetEnumValue('taxSubType');
+    }
+
+    public function setTaxTypeNote(?string $taxTypeNote): void {
+        $this->taxTypeNote = $taxTypeNote;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function requiredEnums(): array {
+        return ['taxType'];
     }
 }

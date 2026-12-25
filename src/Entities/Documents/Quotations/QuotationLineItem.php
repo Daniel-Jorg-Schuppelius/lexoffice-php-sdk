@@ -16,9 +16,10 @@ use Lexoffice\Entities\Documents\ExtendedLineItem;
 use Psr\Log\LoggerInterface;
 
 class QuotationLineItem extends ExtendedLineItem {
-    protected QuotationLineItems $subItems;
-    protected bool $alternative;
-    protected bool $optional;
+    /** Unterpositionen liefert Lexware nur auf der obersten Ebene. */
+    protected ?QuotationLineItems $subItems = null;
+    protected ?bool $alternative = null;
+    protected ?bool $optional = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -28,15 +29,15 @@ class QuotationLineItem extends ExtendedLineItem {
     }
 
     public function isAlternative(): bool {
-        return $this->alternative;
+        return $this->alternative ?? false;
     }
 
     public function isOptional(): bool {
-        return $this->optional;
+        return $this->optional ?? false;
     }
 
     public function getSubItems(): QuotationLineItems {
-        return $this->subItems;
+        return $this->subItems ?? new QuotationLineItems;
     }
 
     public function setSubItems(QuotationLineItems $subItems): void {

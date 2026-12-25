@@ -17,16 +17,16 @@ use Lexoffice\Enums\ItemType;
 
 class DeliveryNoteExtendedLineItem extends ExtendedLineItem {
     public function isValid(): bool {
-        if (isset($this->type) && $this->type == ItemType::TEXT) {
+        if ($this->type === ItemType::TEXT) {
             return isset($this->name);
-        } elseif (isset($this->type) && $this->type == ItemType::CUSTOM) {
+        } elseif ($this->type === ItemType::CUSTOM) {
             return isset($this->name)
                 && isset($this->quantity)
                 && isset($this->unitName);
         }
 
-        return !is_null($this->id)
-            && isset($this->type)
+        return isset($this->id)
+            && $this->getEnumValue('type') !== null
             && isset($this->name)
             && isset($this->quantity)
             && isset($this->unitName);

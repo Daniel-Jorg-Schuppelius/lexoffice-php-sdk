@@ -12,7 +12,6 @@ declare(strict_types=1);
 
 namespace Lexoffice\Contracts\Abstracts;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Entities\{ID, Version};
 use DateTime;
 use Lexoffice\Contracts\Interfaces\{ExtendedTimestampableNamedEntityInterface, ResourceNamedEntityInterface};

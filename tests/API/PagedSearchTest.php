@@ -16,14 +16,15 @@ use GuzzleHttp\{Client as HttpClient, HandlerStack, Middleware};
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 use Lexoffice\API\Client;
-use Lexoffice\API\Endpoints\ContactsEndpoint;
+use Lexoffice\API\Endpoints\{ContactsEndpoint, VoucherListEndpoint};
 use Lexoffice\Entities\Contacts\Contact;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use RuntimeException;
 
 /**
- * searchAll() läuft die Seiten über den OffsetPaginator des api-toolkits
- * durch, statt Aufrufern den Seitenzähler zu überlassen.
+ * searchAll() läuft die Seiten durch, statt Aufrufern den Seitenzähler zu
+ * überlassen.
  */
 class PagedSearchTest extends TestCase {
     /** @var array<int, RequestInterface> */
@@ -90,6 +91,112 @@ class PagedSearchTest extends TestCase {
         $endpoint = new ContactsEndpoint($this->client());
         $this->assertCount(2, iterator_to_array($endpoint->searchAll([], 1, [], 2), false));
         $this->assertCount(2, $this->requests);
+    }
+
+    /**
+     * lexoffice-07: begrenzt der Server die Seitengröße, ist eine kürzere Seite
+     * nicht die letzte; maßgeblich sind die Seitenangaben der Antwort.
+     */
+    public function test_search_all_follows_the_page_information(): void {
+        $this->handler->append(
+            new Response(200, [], $this->page(['a', 'b'], 2, 0, 3)),
+            new Response(200, [], $this->page(['c', 'd'], 2, 1, 3)),
+            new Response(200, [], $this->page(['e'], 2, 2, 3)),
+        );
+
+        $result = (new ContactsEndpoint($this->client()))->searchAll([], 250);
+
+        $this->assertCount(5, iterator_to_array($result, false));
+        $this->assertTrue($result->getReturn());
+        $this->assertCount(3, $this->requests);
+    }
+
+    /** lexoffice-07: eine volle letzte Seite braucht keine weitere Anfrage. */
+    public function test_search_all_stops_on_a_full_last_page(): void {
+        $this->handler->append(new Response(200, [], $this->page(['a', 'b'], 2, 0, 1)));
+
+        $result = (new ContactsEndpoint($this->client()))->searchAll([], 2);
+
+        $this->assertCount(2, iterator_to_array($result, false));
+        $this->assertTrue($result->getReturn());
+        $this->assertCount(1, $this->requests);
+    }
+
+    /** Antwort ohne Seitenangaben: wie bisher endet der Lauf an der kürzeren Seite. */
+    public function test_search_all_without_page_information_counts_entries(): void {
+        $entry = ['roles' => ['customer' => []], 'company' => ['name' => 'a']];
+        $this->handler->append(
+            new Response(200, [], (string) json_encode(['content' => [$entry, $entry]])),
+            new Response(200, [], (string) json_encode(['content' => [$entry]])),
+        );
+
+        $result = (new ContactsEndpoint($this->client()))->searchAll([], 2);
+
+        $this->assertCount(3, iterator_to_array($result, false));
+        $this->assertTrue($result->getReturn());
+    }
+
+    /** lexoffice-07: „abgeschnitten“ und „vollständig“ sind unterscheidbar. */
+    public function test_capped_search_reports_missing_pages(): void {
+        $this->handler->append(new Response(200, [], $this->page(['a'], 1, 0, 3)));
+        $capped = (new ContactsEndpoint($this->client()))->searchAll([], 1, [], 1);
+        $this->assertCount(1, iterator_to_array($capped, false));
+        $this->assertFalse($capped->getReturn());
+
+        $this->handler->append(new Response(200, [], $this->page(['a'], 1, 0, 1)));
+        $complete = (new ContactsEndpoint($this->client()))->searchAll([], 1, [], 1);
+        $this->assertCount(1, iterator_to_array($complete, false));
+        $this->assertTrue($complete->getReturn());
+    }
+
+    /** Eine leere Seite trotz angekündigter Folgeseiten ist ein Fehler, kein vollständiges Ergebnis. */
+    public function test_empty_page_before_the_announced_end_is_an_error(): void {
+        $this->handler->append(
+            new Response(200, [], $this->page(['a'], 1, 0, 3)),
+            new Response(200, [], $this->page([], 1, 1, 3)),
+        );
+
+        $this->expectException(RuntimeException::class);
+        iterator_to_array((new ContactsEndpoint($this->client()))->searchAll([], 1), false);
+    }
+
+    /** lexoffice-06: get() verspricht alle Belege, lieferte aber nur die ersten 25. */
+    public function test_voucher_list_get_collects_every_page(): void {
+        $this->handler->append(
+            new Response(200, [], $this->voucherPage(['RE1', 'RE2'], 0, 2)),
+            new Response(200, [], $this->voucherPage(['RE3'], 1, 2)),
+        );
+
+        $vouchers = (new VoucherListEndpoint($this->client()))->get();
+
+        $this->assertSame(['RE1', 'RE2', 'RE3'], array_column($vouchers->toArray(), 'voucherNumber'));
+        $this->assertSame('voucherType=any&voucherStatus=any&page=0&size=250', $this->requests[0]->getUri()->getQuery());
+        $this->assertSame('voucherType=any&voucherStatus=any&page=1&size=250', $this->requests[1]->getUri()->getQuery());
+    }
+
+    /** lexoffice-06: eine gekürzte Liste ist keine Auskunft über alle Belege. */
+    public function test_voucher_list_get_never_returns_a_partial_list(): void {
+        $this->handler->append(
+            new Response(200, [], $this->voucherPage(['RE1'], 0, 2)),
+            new Response(200, [], $this->voucherPage([], 1, 3)),
+        );
+
+        $this->expectException(RuntimeException::class);
+        (new VoucherListEndpoint($this->client()))->get();
+    }
+
+    /**
+     * @param list<string> $numbers
+     */
+    private function voucherPage(array $numbers, int $number, int $totalPages): string {
+        return (string) json_encode([
+            'content' => array_map(static fn (string $voucherNumber): array => [
+                'id' => 'e9066f04-8cc7-4616-93f8-ac9571762f49', 'voucherType' => 'invoice', 'voucherNumber' => $voucherNumber, 'currency' => 'EUR',
+            ], $numbers),
+            'last' => $number === $totalPages - 1,
+            'totalPages' => $totalPages,
+            'number' => $number,
+        ]);
     }
 
     /**

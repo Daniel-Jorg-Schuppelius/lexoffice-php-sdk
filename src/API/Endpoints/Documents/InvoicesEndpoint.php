@@ -18,7 +18,6 @@ use InvalidArgumentException;
 use Lexoffice\Contracts\Abstracts\API\DocumentEndpointAbstract;
 use Lexoffice\Entities\Documents\Invoices\{Invoice, InvoiceResource};
 use Lexoffice\Entities\Vouchers\VoucherID;
-use stdClass;
 
 class InvoicesEndpoint extends DocumentEndpointAbstract {
     protected string $endpoint = 'invoices';
@@ -48,27 +47,12 @@ class InvoicesEndpoint extends DocumentEndpointAbstract {
         self::logDebug('Fetching invoice', ['id' => $id->toString()]);
 
         return self::logDebugWithTimer(
-            fn () => Invoice::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}")),
+            fn () => Invoice::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()))),
             "Invoice fetched (ID: {$id->toString()})"
         );
     }
 
     public function pursue(VoucherID $id, bool $finalize = false, ?NamedEntityInterface $data = null): InvoiceResource {
-        if ($data !== null) {
-            return $this->create($data, $id, $finalize);
-        }
-
-        self::logDebug('Pursuing invoice from voucher', ['voucherId' => $id->toString(), 'finalize' => $finalize]);
-
-        return self::logInfoWithTimer(function () use ($id, $finalize) {
-            $url = "{$this->getEndpointUrl()}?precedingSalesVoucherId={$id->toString()}";
-            if ($finalize) {
-                $url .= '&finalize=true';
-            }
-            $response = $this->client->post($url, ['json' => new stdClass]);
-            $body = $this->handleResponse($response, 201);
-
-            return InvoiceResource::fromJson($body);
-        }, "Invoice pursued from voucher (ID: {$id->toString()})");
+        return $this->create(self::requireDocument($data), $id, $finalize);
     }
 }

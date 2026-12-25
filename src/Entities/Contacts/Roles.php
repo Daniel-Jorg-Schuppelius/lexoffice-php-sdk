@@ -12,12 +12,12 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Contacts;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class Roles extends NamedEntity {
-    protected ?Role $customer;
-    protected ?Role $vendor;
+    protected ?Role $customer = null;
+    protected ?Role $vendor = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -36,6 +36,15 @@ class Roles extends NamedEntity {
 
     public function getVendor(): ?Role {
         return $this->vendor ?? null;
+    }
+
+    /** Neue Rolle ohne Nummer: `new Role()`; die Nummer vergibt Lexware. */
+    public function setCustomer(?Role $customer): void {
+        $this->customer = $customer;
+    }
+
+    public function setVendor(?Role $vendor): void {
+        $this->vendor = $vendor;
     }
 
     public function getCustomerNumber(): ?int {

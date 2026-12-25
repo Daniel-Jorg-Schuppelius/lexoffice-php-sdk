@@ -12,16 +12,16 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Contacts;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class PhoneNumbers extends NamedEntity {
-    protected ?PhoneNumberList $business;
-    protected ?PhoneNumberList $office;
-    protected ?PhoneNumberList $mobile;
-    protected ?PhoneNumberList $private;
-    protected ?PhoneNumberList $fax;
-    protected ?PhoneNumberList $other;
+    protected ?PhoneNumberList $business = null;
+    protected ?PhoneNumberList $office = null;
+    protected ?PhoneNumberList $mobile = null;
+    protected ?PhoneNumberList $private = null;
+    protected ?PhoneNumberList $fax = null;
+    protected ?PhoneNumberList $other = null;
 
     /**
      * @param mixed $data

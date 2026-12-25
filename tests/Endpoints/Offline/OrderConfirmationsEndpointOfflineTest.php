@@ -98,7 +98,7 @@ class OrderConfirmationsEndpointOfflineTest extends OfflineEndpointTest {
 
     public function test_pursue_order_confirmation(): void {
         $voucherId = new VoucherID('previous-quotation-id-12345');
-        $result = $this->endpoint->pursue($voucherId, false);
+        $result = $this->endpoint->pursue($voucherId, false, new OrderConfirmation(self::documentPayload()));
 
         $this->assertInstanceOf(OrderConfirmationResource::class, $result);
         $this->assertRequestMade('POST', 'order-confirmations*precedingSalesVoucherId*');

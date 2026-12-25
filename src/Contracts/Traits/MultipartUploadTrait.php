@@ -30,6 +30,12 @@ trait MultipartUploadTrait {
         if ($filePath === null || !is_file($filePath) || !is_readable($filePath)) {
             self::logErrorAndThrow(InvalidArgumentException::class, 'File to upload does not exist or is not readable');
         }
+        if ($file->getFileSize() > File::MAX_UPLOAD_SIZE) {
+            self::logErrorAndThrow(InvalidArgumentException::class, 'File to upload exceeds the limit of ' . File::MAX_UPLOAD_SIZE . ' bytes: ' . $file->getFileSize());
+        }
+        if (!$file->hasAllowedType()) {
+            self::logErrorAndThrow(InvalidArgumentException::class, 'File type is not accepted, allowed are ' . implode(', ', File::ALLOWED_EXTENSIONS) . ': ' . $file->getFileName());
+        }
 
         self::logDebug('Uploading file', ['url' => $url, 'filePath' => $filePath]);
 

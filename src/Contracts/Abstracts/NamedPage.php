@@ -12,7 +12,6 @@ declare(strict_types=1);
 
 namespace Lexoffice\Contracts\Abstracts;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedValuesInterface;
 use Lexoffice\Entities\Collations;
 use Psr\Log\LoggerInterface;
@@ -26,7 +25,8 @@ abstract class NamedPage extends NamedEntity {
     protected int $size;
     protected int $number;
     protected int $numberOfElements;
-    protected Collations $sort;
+    /** Fehlt in der Antwort der Belegsuche (`vouchers`). */
+    protected ?Collations $sort = null;
 
     /**
      * @param array<string, mixed>|object|null $data
@@ -63,8 +63,23 @@ abstract class NamedPage extends NamedEntity {
         return $this->numberOfElements;
     }
 
+    /**
+     * Folgt laut Seitenangaben noch eine Seite? Fehlen sie, gilt eine volle Seite
+     * als Hinweis auf eine weitere.
+     *
+     * @param int $page nullbasierte Nummer der angeforderten Seite
+     * @param int $pageSize angeforderte Seitengröße; Lexware darf weniger liefern
+     */
+    public function hasNextPage(int $page, int $pageSize): bool {
+        return match (true) {
+            isset($this->totalPages) => $page + 1 < $this->totalPages,
+            isset($this->last) => !$this->last,
+            default => count($this->getValues()) >= $pageSize,
+        };
+    }
+
     public function getSort(): Collations {
-        return $this->sort;
+        return $this->sort ?? new Collations;
     }
 
     public function getContent(): NamedValuesInterface {

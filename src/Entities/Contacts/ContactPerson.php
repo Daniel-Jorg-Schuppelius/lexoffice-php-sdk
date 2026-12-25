@@ -15,9 +15,9 @@ namespace Lexoffice\Entities\Contacts;
 use Psr\Log\LoggerInterface;
 
 class ContactPerson extends Person {
-    protected ?bool $primary;
-    protected ?EmailAddress $emailAddress;
-    protected ?PhoneNumber $phoneNumber;
+    protected ?bool $primary = null;
+    protected ?EmailAddress $emailAddress = null;
+    protected ?PhoneNumber $phoneNumber = null;
 
     /**
      * @param array<string, mixed>|object|null $data

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Tests\Endpoints\Offline;
 
 use APIToolkit\Entities\ID;
+use APIToolkit\Exceptions\NotAllowedException;
 use InvalidArgumentException;
 use Lexoffice\API\Endpoints\EventSubscriptionsEndpoint;
 use Lexoffice\Entities\EventSubscriptions\{EventSubscription, EventSubscriptionResource, EventSubscriptions};
@@ -99,6 +100,17 @@ class EventSubscriptionsEndpointOfflineTest extends OfflineEndpointTest {
 
         $this->assertTrue($result);
         $this->assertRequestMade('DELETE', 'event-subscriptions/sub-12345-67890');
+    }
+
+    /** lexoffice-11: Lexware kennt kein PUT; ändern heißt löschen und neu anlegen. */
+    public function test_update_event_subscription_is_not_allowed(): void {
+        try {
+            $this->endpoint->update(new ID('sub-12345-67890'), new EventSubscription(['callbackUrl' => 'https://example.com/neu']));
+            $this->fail('update() wurde angenommen');
+        } catch (NotAllowedException $e) {
+            $this->assertSame(405, $e->getCode());
+            $this->assertNoRequestsMade();
+        }
     }
 
     public function test_list_event_subscriptions(): void {

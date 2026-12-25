@@ -51,7 +51,7 @@ class VouchersEndpoint extends PagedEndpointAbstract implements SearchableEndpoi
         self::logDebug('Fetching voucher', ['id' => $id->toString()]);
 
         return self::logDebugWithTimer(
-            fn () => Voucher::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/{$id->toString()}")),
+            fn () => Voucher::fromJson(parent::getContents([], [], "{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()))),
             "Voucher fetched (ID: {$id->toString()})"
         );
     }
@@ -60,7 +60,7 @@ class VouchersEndpoint extends PagedEndpointAbstract implements SearchableEndpoi
         self::logDebug('Updating voucher', ['id' => $id->toString()]);
 
         return self::logInfoWithTimer(function () use ($id, $data) {
-            $response = $this->client->put("{$this->getEndpointUrl()}/{$id->toString()}", [
+            $response = $this->client->put("{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()), [
                 'json' => $data->toArray(),
             ]);
             $body = $this->handleResponse($response, 200);
@@ -79,7 +79,7 @@ class VouchersEndpoint extends PagedEndpointAbstract implements SearchableEndpoi
      * zusätzlichen Beleg an; eine bereits bekannte Datei liefert ihre ID zurück.
      */
     public function addFile(ID $id, File $file): FileResource {
-        return $this->uploadMultipart("{$this->getEndpointUrl()}/{$id->toString()}/files", $file, [], [200, 201, 202]);
+        return $this->uploadMultipart("{$this->getEndpointUrl()}/" . self::pathSegment($id->toString()) . '/files', $file, [], [200, 201, 202]);
     }
 
     public function search(array $queryParams = [], array $options = []): VouchersPage {
@@ -90,7 +90,7 @@ class VouchersEndpoint extends PagedEndpointAbstract implements SearchableEndpoi
         self::logDebug('Searching vouchers', ['queryParams' => $queryParams]);
 
         return self::logDebugWithTimer(
-            fn () => VouchersPage::fromJson(parent::getContents($queryParams, $options)),
+            fn () => VouchersPage::fromJson(parent::getContents(self::encodeSearchTexts($queryParams), $options)),
             'Vouchers search completed'
         );
     }

@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\PaymentConditions;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
 use APIToolkit\Contracts\Interfaces\NamedEntityInterfaces\IdentifiableNamedEntityInterface;
 use APIToolkit\Entities\ID;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Psr\Log\LoggerInterface;
 
 class PaymentCondition extends NamedEntity implements IdentifiableNamedEntityInterface {
@@ -22,7 +22,7 @@ class PaymentCondition extends NamedEntity implements IdentifiableNamedEntityInt
     protected bool $organizationDefault;
     protected string $paymentTermLabelTemplate;
     protected int $paymentTermDuration;
-    protected ?PaymentDiscountConditions $paymentDiscountConditions;
+    protected ?PaymentDiscountConditions $paymentDiscountConditions = null;
 
     /**
      * @param array<string, mixed>|object|null $data

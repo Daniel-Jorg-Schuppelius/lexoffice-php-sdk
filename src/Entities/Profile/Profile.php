@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Lexoffice\Entities\Profile;
 
-use APIToolkit\Contracts\Abstracts\NamedEntity;
+use Lexoffice\Contracts\Abstracts\NamedEntity;
 use Lexoffice\Contracts\Interfaces\OrganizationIdentifiableNamedEntityInterface;
 use Lexoffice\Enums\{DistanceSalesPrinciple, TaxType};
 use Psr\Log\LoggerInterface;
@@ -22,8 +22,8 @@ class Profile extends NamedEntity implements OrganizationIdentifiableNamedEntity
     protected string $companyName;
     protected Created $created;
     protected ConnectionID $connectionId;
-    protected TaxType $taxType;
-    protected DistanceSalesPrinciple $distanceSalesPrinciple;
+    protected ?TaxType $taxType = null;
+    protected ?DistanceSalesPrinciple $distanceSalesPrinciple = null;
     protected Features $features;
     protected BusinessFeatures $businessFeatures;
     protected bool $smallBusiness;
@@ -52,11 +52,11 @@ class Profile extends NamedEntity implements OrganizationIdentifiableNamedEntity
         return $this->connectionId;
     }
 
-    public function getTaxType(): TaxType {
+    public function getTaxType(): ?TaxType {
         return $this->taxType;
     }
 
-    public function getDistanceSalesPrinciple(): DistanceSalesPrinciple {
+    public function getDistanceSalesPrinciple(): ?DistanceSalesPrinciple {
         return $this->distanceSalesPrinciple;
     }
 
@@ -74,5 +74,12 @@ class Profile extends NamedEntity implements OrganizationIdentifiableNamedEntity
 
     public function isSmallBusiness(): bool {
         return $this->smallBusiness;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function requiredEnums(): array {
+        return ['taxType'];
     }
 }
