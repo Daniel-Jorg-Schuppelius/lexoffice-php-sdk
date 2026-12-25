@@ -8,6 +8,7 @@ Was Aufrufer bemerken. Einzelheiten und Belege stehen in [docs/NOTES.md](docs/NO
 ### Voraussetzungen
 
 - PHP 8.6 ist zugelassen.
+- `php-api-toolkit` ab 2.14.
 - `php-common-toolkit` ab 2.14 und die Erweiterung mbstring. Direkt genutzte Pakete
   (Guzzle, PSR) sind deklariert.
 

@@ -371,7 +371,7 @@ vendor/bin/phpunit tests/API/ApiReferenceCoverageTest.php
 
 ## 📖 Abhängigkeiten
 
-- [php-api-toolkit](https://github.com/daniel-jorg-schuppelius/php-api-toolkit) (^2.13) - Basis-Klassen für Clients, Endpoints und Entities
+- [php-api-toolkit](https://github.com/daniel-jorg-schuppelius/php-api-toolkit) (^2.14) - Basis-Klassen für Clients, Endpoints und Entities
 - [php-common-toolkit](https://github.com/daniel-jorg-schuppelius/php-common-toolkit) (^2.14) - Geldbeträge, Dateien, UUID-Prüfung
 - [GuzzleHttp](https://github.com/guzzle/guzzle) - HTTP Client
 - [PSR-3 Logger](https://www.php-fig.org/psr/psr-3/) - Logging-Interface

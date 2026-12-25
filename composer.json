@@ -18,7 +18,7 @@
   "require": {
     "php": ">=8.2 <8.7",
     "ext-mbstring": "*",
-    "daniel-jorg-schuppelius/php-api-toolkit": "^2.13",
+    "daniel-jorg-schuppelius/php-api-toolkit": "^2.14",
     "dschuppelius/php-common-toolkit": "^2.14",
     "dschuppelius/php-error-toolkit": "^2.4",
     "guzzlehttp/guzzle": "^7.10 || ^8.0",
