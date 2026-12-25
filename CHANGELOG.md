@@ -3,7 +3,7 @@
 Was Aufrufer bemerken. Einzelheiten und Belege stehen in [docs/NOTES.md](docs/NOTES.md),
 ältere Stände in den [Tags auf GitHub](https://github.com/daniel-jorg-schuppelius/lexoffice-php-sdk/tags).
 
-## Unveröffentlicht
+## 2.2.0 (2026-12-25)
 
 ### Voraussetzungen
 
